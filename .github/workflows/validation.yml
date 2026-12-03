@@ -37,9 +37,6 @@ jobs:
       - name: Build Loom M3 Core and Web
         run: pnpm --filter @southneuhof/loom-m3-core run build && pnpm --filter @southneuhof/loom-m3-web run build
 
-      - name: Build Loom M3 Core and Web
-        run: pnpm --filter @southneuhof/loom-m3-core build && pnpm --filter @southneuhof/loom-m3-web build
-
       - name: Install Chromium
         run: pnpm --filter @southneuhof/loom-m3-web exec playwright install --with-deps chromium
 
