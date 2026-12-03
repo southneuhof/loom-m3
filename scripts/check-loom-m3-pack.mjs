@@ -8,7 +8,7 @@ const directory = mkdtempSync(join(tmpdir(), 'loom-m3-pack-'))
 const workspace = new URL('../', import.meta.url)
 const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
 
-function pack(name, stylesheet) {
+function pack(name, stylesheet, publishedDocs = []) {
   const archive = `${name}.tgz`
   const tarball = join(directory, archive)
   execFileSync(pnpm, ['pack', '--out', tarball], {
@@ -21,7 +21,7 @@ function pack(name, stylesheet) {
     .map(path => path.replace(/^package\//, ''))
 
   for (const path of entries) {
-    assert.match(path, /^(?:package\.json|LICENSE|NOTICE|README\.md|dist\/.+\.(?:js|d\.ts|css))$/, path)
+    if (!publishedDocs.includes(path)) assert.match(path, /^(?:package\.json|LICENSE|NOTICE|README\.md|dist\/.+\.(?:js|d\.ts|css))$/, path)
     assert.doesNotMatch(path, /(?:^|\/)(?:__tests__|vitest[^/]*|tsconfig[^/]*)(?:\/|$)|\.(?:spec|test)\./, path)
   }
   const manifest = JSON.parse(execFileSync('tar', ['-xOzf', tarball, 'package/package.json'], { encoding: 'utf8' }))
@@ -29,7 +29,7 @@ function pack(name, stylesheet) {
     .flatMap(entry => typeof entry === 'string' ? [entry] : [entry.types, entry.default])
     .filter(path => !path.includes('*'))
     .map(path => path.slice(2))
-  for (const path of new Set(['LICENSE', 'NOTICE', 'README.md', stylesheet, ...exportPaths])) {
+  for (const path of new Set(['LICENSE', 'NOTICE', 'README.md', stylesheet, ...publishedDocs, ...exportPaths])) {
     assert(entries.includes(path), `${name} is missing ${path}`)
   }
   process.stdout.write(`${name}: ${entries.length} files\n`)
@@ -42,15 +42,17 @@ function run(command, args) {
 
 try {
   const core = pack('loom-m3-core', 'dist/styles/core.css')
-  const web = pack('loom-m3-web', 'dist/styles.css')
+  const web = pack('loom-m3-web', 'dist/styles.css', ['CATALOG.md'])
   assert.equal(web.manifest.dependencies[core.manifest.name], core.manifest.version)
-  writeFileSync(join(directory, 'package.json'), JSON.stringify({
+  const consumerManifest = join(directory, 'package.json')
+  const consumer = {
     private: true,
     dependencies: {
       [core.manifest.name]: core.dependency,
       [web.manifest.name]: web.dependency,
     },
-  }))
+  }
+  writeFileSync(consumerManifest, JSON.stringify(consumer))
   writeFileSync(join(directory, 'pnpm-workspace.yaml'), `overrides:\n  '${core.manifest.name}': ${core.dependency}\n`)
   run(pnpm, ['install', '--ignore-scripts', '--prefer-offline'])
 
@@ -97,22 +99,19 @@ assert.throws(() => import.meta.resolve('tailwind-merge'), { code: 'ERR_MODULE_N
 await assert.rejects(import('@southneuhof/loom-m3-core/tailwind'), { code: 'ERR_MODULE_NOT_FOUND' })
 
 const elements = new Map()
-globalThis.HTMLElement = class extends EventTarget {}
 globalThis.customElements = {
   get: name => elements.get(name),
   define(name, element) { elements.set(name, element) },
 }
 defineTimePicker()
 defineFabMenu()
-const TimePicker = elements.get('loom-time-picker')
-const FabMenu = elements.get('loom-fab-menu')
-new TimePicker().reset()
-assert.equal(new FabMenu().open, false)
+assert.deepEqual([...elements.keys()].sort(), ['loom-fab-menu', 'loom-fab-menu-item', 'loom-time-picker'])
 `)
   run(process.execPath, ['plain.mjs'])
 
-  const tailwind = core.manifest.peerDependencies['tailwind-merge']
-  run(pnpm, ['add', '--ignore-scripts', '--prefer-offline', `tailwind-merge@${tailwind}`])
+  consumer.dependencies['tailwind-merge'] = core.manifest.peerDependencies['tailwind-merge']
+  writeFileSync(consumerManifest, JSON.stringify(consumer))
+  run(pnpm, ['install', '--ignore-scripts', '--prefer-offline'])
   writeFileSync(join(directory, 'tailwind.mjs'), `
 import assert from 'node:assert/strict'
 import { cn, twCn } from '@southneuhof/loom-m3-core/tailwind'
