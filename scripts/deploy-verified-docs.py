@@ -110,7 +110,7 @@ def main():
         if read_json(github("branches/main", token))["commit"]["sha"] != commit:
             return
         subprocess.run(
-            ["npx", "--yes", "wrangler@4.170.0", "deploy", "--assets", str(assets)],
+            ["wrangler", "deploy", "--assets", str(assets)],
             cwd=root, check=True, env={**os.environ, "WRANGLER_SEND_METRICS": "false", "TMPDIR": temporary},
         )
     confirm_live(commit)

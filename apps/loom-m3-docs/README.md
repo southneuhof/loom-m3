@@ -36,7 +36,8 @@ The production site uses Cloudflare Workers Static Assets.
 
 GitHub Actions uploads the static site after validation passes on `main`. The
 `loom-m3-docs-deploy.timer` user service on the deployment host publishes
-that artifact with Wrangler. The deployed commit is in `/build-info.json`.
+that artifact with Wrangler. The deployment host installs Wrangler 4.170.0 in
+`~/.local/share/loom-m3-deploy-tools`. The deployed commit is in `/build-info.json`.
 Use the commands below for a manual deploy.
 
 ```sh

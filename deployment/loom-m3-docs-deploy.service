@@ -5,5 +5,5 @@ Description=Deploy the verified Loom M3 docs from GitHub Actions
 Type=oneshot
 WorkingDirectory=%h/projects/loom-m3
 ExecStart=/usr/bin/python3 scripts/deploy-verified-docs.py
-Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=PATH=%h/.local/share/loom-m3-deploy-tools/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
 TimeoutStartSec=5min
