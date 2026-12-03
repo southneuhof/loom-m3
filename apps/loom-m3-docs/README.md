@@ -32,7 +32,12 @@ For React, Astro, and Web, use `all` in place of `button` to install the full ca
 
 ### Deploy to Cloudflare
 
-The production site uses Cloudflare Workers Static Assets. Build and deploy from the workspace root with an authenticated Wrangler session.
+The production site uses Cloudflare Workers Static Assets.
+
+GitHub Actions uploads the static site after validation passes on `main`. The
+`loom-m3-docs-deploy.timer` user service on the deployment host publishes
+that artifact with Wrangler. The deployed commit is in `/build-info.json`.
+Use the commands below for a manual deploy.
 
 ```sh
 LOOM_M3_DOCS_URL=https://loom-m3.southneuhof.tech pnpm build

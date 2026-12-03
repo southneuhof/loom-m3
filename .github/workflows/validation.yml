@@ -81,6 +81,19 @@ jobs:
       - name: Check Loom M3 Vue and React browser parity
         run: pnpm check:loom-m3-cross-parity --target=both --strict-react-sdk
 
-
       - name: Build docs and shadcn registries
+        env:
+          LOOM_M3_DOCS_URL: https://loom-m3.southneuhof.tech
         run: pnpm build
+
+      - name: Record the verified commit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: printf '{"commit":"%s"}\n' "$GITHUB_SHA" > apps/loom-m3-docs/dist/build-info.json
+
+      - name: Upload verified docs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: loom-m3-docs
+          path: apps/loom-m3-docs/dist/
+          if-no-files-found: error
