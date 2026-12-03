@@ -71,7 +71,9 @@ jobs:
         run: pnpm check:loom-m3-pack
 
       - name: Check Loom M3 variant and export parity
-        run: pnpm check:loom-m3-parity
+        run: |
+          node --test scripts/check-loom-m3-parity.test.mjs
+          pnpm check:loom-m3-parity
 
       - name: Check Loom M3 React server parity
         run: pnpm check:loom-m3-react-parity

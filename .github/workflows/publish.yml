@@ -32,6 +32,14 @@ jobs:
           for package in core web vue react astro; do
             pnpm --dir "packages/loom-m3-$package" pack --out "$archives/$package.tgz"
           done
+          registry=https://registry.npmjs.org
           for package in core web vue react astro; do
-            npm publish "$archives/$package.tgz" --access public --registry https://registry.npmjs.org
+            name="@southneuhof/loom-m3-$package"
+            version=$(node -p "require('./packages/loom-m3-$package/package.json').version")
+            if npm view "$name@$version" version --registry "$registry" >/dev/null 2>&1 ||
+               npm dist-tag ls "$name" --registry "$registry" 2>/dev/null | grep -Fxq "latest: $version"; then
+              echo "$name@$version is already on npm."
+            else
+              npm publish "$archives/$package.tgz" --access public --registry "$registry"
+            fi
           done
