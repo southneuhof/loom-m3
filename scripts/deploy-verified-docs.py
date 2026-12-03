@@ -60,9 +60,12 @@ def verify_build(assets, commit):
 
 
 def confirm_live(commit):
+    request = urllib.request.Request(
+        f"{origin}/build-info.json?commit={commit}", headers={"User-Agent": "loom-m3-docs-deploy"},
+    )
     for _ in range(8):
         try:
-            if read_json(f"{origin}/build-info.json?commit={commit}") == {"commit": commit}:
+            if read_json(request) == {"commit": commit}:
                 return
         except (OSError, ValueError):
             pass
