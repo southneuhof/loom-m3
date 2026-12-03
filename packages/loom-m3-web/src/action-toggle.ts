@@ -1,5 +1,3 @@
-import { resolveToggleAttributes } from '@southneuhof/loom-m3-core/contracts'
-
 const installed = new WeakSet<Document>()
 
 export function installActionToggle(root = document) {
@@ -13,8 +11,7 @@ export function installActionToggle(root = document) {
     if (!(button instanceof HTMLButtonElement) || button.matches(':disabled, [aria-disabled="true"]')) return
     const action = button.dataset.m3Action ?? button.dataset.slot
     if (action !== 'button' && action !== 'icon-button') return
-    const { nextSelected } = resolveToggleAttributes({ selected: button.getAttribute('aria-pressed') === 'true' })
-    const selected = String(nextSelected)
+    const selected = String(button.getAttribute('aria-pressed') !== 'true')
     button.setAttribute('aria-pressed', selected)
     button.dataset.selected = selected
   })
