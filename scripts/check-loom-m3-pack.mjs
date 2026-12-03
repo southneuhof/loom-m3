@@ -111,7 +111,7 @@ assert.deepEqual([...elements.keys()].sort(), ['loom-fab-menu', 'loom-fab-menu-i
 
   consumer.dependencies['tailwind-merge'] = core.manifest.peerDependencies['tailwind-merge']
   writeFileSync(consumerManifest, JSON.stringify(consumer))
-  run(pnpm, ['install', '--ignore-scripts', '--prefer-offline'])
+  run(pnpm, ['install', '--ignore-scripts', '--prefer-offline', '--no-frozen-lockfile'])
   writeFileSync(join(directory, 'tailwind.mjs'), `
 import assert from 'node:assert/strict'
 import { cn, twCn } from '@southneuhof/loom-m3-core/tailwind'
