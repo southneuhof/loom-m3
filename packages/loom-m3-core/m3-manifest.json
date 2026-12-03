@@ -356,7 +356,7 @@
         "astro": [
           { "file": "packages/loom-m3-astro/components/DatePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*DatePickerMode\\b(?=[\\s\\S]*?<DatePickerControl\\s+\\{\\.\\.\\.Astro\\.props\\})" },
           { "file": "packages/loom-m3-astro/components/_internal/DatePickerControl.astro", "match": "(?=[\\s\\S]*?mode === 'modal-input')(?=[\\s\\S]*?DialogContent : docked \\? PopoverContent)(?=[\\s\\S]*?data-date-input-panel[^>]*>[\\s\\S]*?data-date-draft)(?=[\\s\\S]*?data-date-confirm)" },
-          { "file": "packages/loom-m3-web/src/date-picker.ts", "match": "(?=[\\s\\S]*?overlay\\?\\.addEventListener\\('openchange')(?=[\\s\\S]*?input\\[data-date-draft\\])(?=[\\s\\S]*?confirm\\?\\.addEventListener\\('click', confirmDraft)" }
+          { "file": "packages/loom-m3-web/src/internal/date-picker-binding.ts", "match": "(?=[\\s\\S]*?overlay\\?\\.addEventListener\\('openchange')(?=[\\s\\S]*?input\\[data-date-draft\\])(?=[\\s\\S]*?confirm\\?\\.addEventListener\\('click', confirmDraft)" }
         ]
       }
     ]
@@ -966,7 +966,7 @@
         ],
         "astro": [
           { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?\\{mode === 'dial' && \\(\\s*<div\\s+data-slot=\"time-picker-dial\"\\s+role=\"slider\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePicker\\(\\))" },
-          { "file": "packages/loom-m3-web/src/time-picker.ts", "match": "dial\\.addEventListener\\('pointerdown'[\\s\\S]*?dial\\.addEventListener\\('keydown'" },
+          { "file": "packages/loom-m3-web/src/internal/time-picker-binding.ts", "match": "dial\\.addEventListener\\('pointerdown'[\\s\\S]*?dial\\.addEventListener\\('keydown'" },
           { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePickerDialog\\(\\)" }
         ]
       },
@@ -982,7 +982,7 @@
         ],
         "astro": [
           { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?<input\\s+type=\"text\"[^>]*data-slot=\\{\\x60time-picker-\\$\\{part\\}-input\\x60\\})(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePicker\\(\\))(?=[\\s\\S]*?\\bdata-time-entry\\b)" },
-          { "file": "packages/loom-m3-web/src/time-picker.ts", "match": "const edit\\s*=\\s*\\(event:\\s*Event\\)[\\s\\S]*?field\\.setCustomValidity\\([\\s\\S]*?input\\.addEventListener\\('input', edit\\b" },
+          { "file": "packages/loom-m3-web/src/internal/time-picker-binding.ts", "match": "const edit\\s*=\\s*\\(event:\\s*Event\\)[\\s\\S]*?field\\.setCustomValidity\\([\\s\\S]*?input\\.addEventListener\\('input', edit\\b" },
           { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePickerDialog\\(\\)" }
         ]
       },
@@ -999,7 +999,7 @@
         ],
         "astro": [
           { "file": "packages/loom-m3-astro/components/TimePicker.astro", "match": "\\binterface\\s+Props\\b[^{]*\\{[^}]*\\bmode\\?\\s*:\\s*TimePickerMode\\b(?=[\\s\\S]*?\\bdata-slot=\"time-picker\"[^>]*\\bdata-mode=\\{mode\\})(?=[\\s\\S]*?mode !== 'input'[\\s\\S]*?mode === 'dial'[\\s\\S]*?<div\\s+data-slot=\"time-picker-wheel\"\\s+role=\"spinbutton\")(?=[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePicker\\(\\))" },
-          { "file": "packages/loom-m3-web/src/time-picker.ts", "match": "wheel\\.addEventListener\\('scroll', \\(\\) => \\{[^}]*\\bmode !== 'scroll'[^}]*wheel\\.scrollTop" },
+          { "file": "packages/loom-m3-web/src/internal/time-picker-binding.ts", "match": "wheel\\.addEventListener\\('scroll', \\(\\) => \\{[^}]*\\bmode !== 'scroll'[^}]*wheel\\.scrollTop" },
           { "file": "packages/loom-m3-astro/components/TimePickerDialog.astro", "match": "interface Props extends ComponentProps<typeof TimePicker>[\\s\\S]*?<TimePicker\\s+\\{\\.\\.\\.attributes\\}[\\s\\S]*?<script\\s*>(?:(?!</script>)[\\s\\S])*?\\bdefineTimePickerDialog\\(\\)" }
         ]
       }
