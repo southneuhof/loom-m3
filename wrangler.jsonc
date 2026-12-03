@@ -1,0 +1,16 @@
+{
+  "name": "loom-m3",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./apps/loom-m3-docs/dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "loom-m3.southneuhof.tech",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -4,7 +4,7 @@ Material 3 Expressive components for Vue, React, Astro, and Web. The packages sh
 
 Use Node.js 24 and pnpm. Run `pnpm install` and `pnpm dev` to open the docs. Run `pnpm dev:m3` for the Vue workbench or `pnpm dev:m3:react` for React.
 
-See the [docs and registry deployment guide](apps/loom-m3-docs/README.md) for the static site build and shadcn install paths.
+Read the [live Loom M3 docs](https://loom-m3.southneuhof.tech). See the [docs and registry deployment guide](apps/loom-m3-docs/README.md) for the static site build and shadcn install paths.
 
 ## Release packages
 

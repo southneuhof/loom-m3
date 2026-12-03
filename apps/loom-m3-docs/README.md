@@ -30,6 +30,17 @@ Each guide shows the `components.json` configuration and how to import the copie
 
 For React, Astro, and Web, use `all` in place of `button` to install the full catalog. For Vue, run `npx shadcn-vue@latest add @loom-m3/all`. Each `all` item includes the theme.
 
+### Deploy to Cloudflare
+
+The production site uses Cloudflare Workers Static Assets. Build and deploy from the workspace root with an authenticated Wrangler session.
+
+```sh
+LOOM_M3_DOCS_URL=https://loom-m3.southneuhof.tech pnpm build
+npx wrangler@4.170.0 deploy
+```
+
+Check the site and the four registry indexes at `/r/registry.json`, `/r/react/registry.json`, `/r/astro/registry.json`, and `/r/web/registry.json`.
+
 ## Author homepage motion
 
 Open `/?motion=edit` on the dev server to show the motion controls. Use the Motion graphic selector to open an archived scene. Use the Time slider to pause the loop and inspect any pose. Use Play motion to resume from that pose.
