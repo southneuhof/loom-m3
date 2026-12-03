@@ -1,0 +1,37 @@
+name: Publish Loom M3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Pack and publish to npm
+        run: |
+          set -eu
+          archives=$(mktemp -d)
+          for package in core web vue react astro; do
+            pnpm --dir "packages/loom-m3-$package" pack --out "$archives/$package.tgz"
+          done
+          for package in core web vue react astro; do
+            npm publish "$archives/$package.tgz" --access public --registry https://registry.npmjs.org
+          done

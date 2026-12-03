@@ -10,7 +10,10 @@
     "./components/_internal/*": null,
     "./components/*": "./src/components/*.tsx"
   },
-  "files": ["LICENSE", "src"],
+  "files": [
+    "LICENSE",
+    "src"
+  ],
   "dependencies": {
     "@southneuhof/loom-m3-core": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.19",
@@ -27,5 +30,14 @@
   },
   "scripts": {
     "type-check": "tsc --noEmit -p tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/southneuhof/loom-m3.git",
+    "directory": "packages/loom-m3-react"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

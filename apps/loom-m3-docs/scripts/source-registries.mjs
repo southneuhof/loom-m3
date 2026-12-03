@@ -173,7 +173,7 @@ async function sourceRegistry(framework, catalog) {
   const manifest = {
     $schema: 'https://ui.shadcn.com/schema/registry.json',
     name: namespace,
-    homepage: process.env.LOOM_M3_DOCS_URL ?? 'https://github.com/southneuhof/carta',
+    homepage: process.env.LOOM_M3_DOCS_URL ?? 'https://github.com/southneuhof/loom-m3',
     items: items.map(item => ({
       ...item,
       files: item.files.map(({ path, target, type }) => ({ path, target, type })),

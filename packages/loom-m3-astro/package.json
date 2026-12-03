@@ -37,5 +37,14 @@
     "LICENSE",
     "components",
     "index.ts"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/southneuhof/loom-m3.git",
+    "directory": "packages/loom-m3-astro"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
 }

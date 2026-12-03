@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.astro/
+.generated/
+.local/
+*.tsbuildinfo
+*.tgz
+*.log
+.env

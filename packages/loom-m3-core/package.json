@@ -151,5 +151,14 @@
     "type-check": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/southneuhof/loom-m3.git",
+    "directory": "packages/loom-m3-core"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }
