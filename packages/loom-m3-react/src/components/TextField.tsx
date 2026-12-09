@@ -62,7 +62,7 @@ export function TextField({
       <div data-slot="text-field-container">
         {variant === 'outlined' ? (
           <fieldset data-slot="text-field-outline" aria-hidden="true">
-            <legend data-slot="text-field-notch">{label}</legend>
+            {label && <legend data-slot="text-field-notch">{label}</legend>}
           </fieldset>
         ) : <span data-slot="text-field-indicator" aria-hidden="true" />}
         {label && <label htmlFor={inputId} data-slot="text-field-label">{label}</label>}

@@ -212,6 +212,10 @@
       letter-spacing: 0.4px;
       font-weight: 400;
     }
+
+    & > :where(legend:empty) {
+      display: none;
+    }
   }
 
   :where(

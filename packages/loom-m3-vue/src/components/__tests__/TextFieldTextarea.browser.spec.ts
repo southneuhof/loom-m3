@@ -46,6 +46,29 @@ it('floats an outlined label into its notch on focus and keeps it there when the
   await expect.element(label).toHaveStyle({ top: '28px' })
 })
 
+it('keeps outlined fields without labels free of notches on focus and with a value', async () => {
+  mount(() => h('section', { 'aria-label': 'Fields' }, [
+    h(TextField, { variant: 'outlined', 'aria-label': 'Title' }),
+    h(Textarea, { variant: 'outlined', 'aria-label': 'Notes' }),
+    h('button', 'Outside'),
+  ]))
+
+  const fields = page.getByRole('region', { name: 'Fields' })
+  for (const [name, slot] of [['Title', 'text-field'], ['Notes', 'textarea']]) {
+    const input = page.getByRole('textbox', { name })
+    const outline = fields.locator(`[data-slot="${slot}-outline"]`)
+    const notch = outline.locator(`[data-slot="${slot}-notch"]`)
+    await input.click()
+    await expect.element(outline).toHaveStyle({ borderTopWidth: '2px' })
+    await expect.element(notch).not.toBeInTheDocument()
+
+    await input.fill('Atlas')
+    await page.getByRole('button', { name: 'Outside' }).click()
+    await expect.element(input).toHaveValue('Atlas')
+    await expect.element(notch).not.toBeInTheDocument()
+  }
+})
+
 it('floats a filled label and connects the error message to the input', async () => {
   mount(() => h('section', { 'aria-label': 'Fields' }, [
     h(TextField, {

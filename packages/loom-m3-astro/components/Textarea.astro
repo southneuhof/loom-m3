@@ -37,7 +37,9 @@ const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldS
 <div class={className} data-slot="textarea" data-variant={variant} data-floated={floated ? '' : undefined}>
   <div data-slot="textarea-container">
     {variant === 'outlined' ? (
-      <fieldset data-slot="textarea-outline" aria-hidden="true"><legend>{label}</legend></fieldset>
+      <fieldset data-slot="textarea-outline" aria-hidden="true">
+        {label && <legend>{label}</legend>}
+      </fieldset>
     ) : <span data-slot="textarea-indicator" aria-hidden="true"></span>}
     {label && <label for={id} data-slot="textarea-label">{label}</label>}
     <textarea

@@ -67,7 +67,7 @@ watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cle
   >
     <div data-slot="textarea-container">
       <fieldset v-if="variant === 'outlined'" data-slot="textarea-outline" aria-hidden="true">
-        <legend data-slot="textarea-notch">{{ label }}</legend>
+        <legend v-if="label" data-slot="textarea-notch">{{ label }}</legend>
       </fieldset>
       <span v-else data-slot="textarea-indicator" aria-hidden="true" />
       <label

@@ -59,7 +59,7 @@ export class LoomSelectTriggerElement extends LoomOverlayAction<'ui-select-trigg
     super.render(slots)
     const doc = this.ownerDocument
     this.#notch = slotPart(doc, 'legend', 'select-notch', [])
-    this.#outline = slotPart(doc, 'fieldset', 'select-outline', [this.#notch], { 'aria-hidden': true })
+    this.#outline = slotPart(doc, 'fieldset', 'select-outline', [], { 'aria-hidden': true })
     this.#line = slotPart(doc, 'span', 'select-indicator', [], { 'aria-hidden': true })
     this.#label = slotPart(doc, 'label', 'select-label-field', [], { id: `${this.#id}-label`, for: this.#id })
     this.#support = slotPart(doc, 'div', 'select-supporting', [], { id: `${this.#id}-supporting` })
@@ -83,10 +83,11 @@ export class LoomSelectTriggerElement extends LoomOverlayAction<'ui-select-trigg
     if (this.label) {
       this.#label.textContent = this.label
       this.#notch.textContent = this.label
+      if (this.#notch.parentNode !== this.#outline) this.#outline.append(this.#notch)
       if (!this.#label.parentNode) chrome.after(this.#label)
     } else {
       this.#label.remove()
-      this.#notch.textContent = ''
+      this.#notch.remove()
     }
     if (this.#value) reflectStr(this.#value, 'placeholder', this.placeholder)
     const field = resolveFieldState({

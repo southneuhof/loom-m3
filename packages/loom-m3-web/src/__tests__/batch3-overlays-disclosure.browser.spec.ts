@@ -250,6 +250,12 @@ it('updates a select field and its form value and renders both field variants', 
   expect(root.value).toBe('rome')
   expect(new FormData(element('form')).get('destination')).toBe('rome')
   expect(values).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ detail: { value: 'rome' } }))
+  const notch = () => field.querySelector('[data-slot="select-notch"]')
+  expect(notch()?.textContent).toBe('Destination')
+  field.label = undefined
+  expect(notch()).toBeNull()
+  field.label = 'City'
+  expect(notch()?.textContent).toBe('City')
   field.variant = 'filled'
   expect(document.querySelector('[data-slot="select-indicator"]')?.getBoundingClientRect().width).toBeGreaterThan(0)
   expect(document.querySelector('[data-slot="select-outline"]')).toBeNull()

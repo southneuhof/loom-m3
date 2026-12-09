@@ -63,6 +63,25 @@ it('floats a field label on focus and submits live input values with an accessib
   await expect.poll(() => field.hasAttribute('data-floated')).toBe(false)
 })
 
+it('renders outlined text field and textarea notches only while a label is present', async () => {
+  document.body.innerHTML = `
+    <loom-text-field aria-label="Title"></loom-text-field>
+    <loom-textarea aria-label="Notes"></loom-textarea>
+  `
+  for (const field of [element('loom-text-field'), element('loom-textarea')]) {
+    const input = page.getByRole('textbox', { name: field.getAttribute('aria-label') ?? '' })
+    await input.fill('Atlas')
+    await expect.element(input).toHaveFocus()
+    const notch = () => field.querySelector('fieldset > legend')
+    expect(notch()).toBeNull()
+
+    field.label = 'Project'
+    expect(notch()?.textContent).toBe('Project')
+    field.label = undefined
+    expect(notch()).toBeNull()
+  }
+})
+
 it('grows a textarea with multiline content and shrinks it after a form reset', async () => {
   document.body.innerHTML = '<form><loom-textarea label="Notes" name="notes" rows="2" auto-resize value="Hi" max-length="80" show-counter></loom-textarea><button type="reset">Reset</button></form>'
   const notes = page.getByRole('textbox', { name: 'Notes' })

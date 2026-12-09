@@ -45,7 +45,9 @@ const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldS
 <Wrapper class={className} data-slot="text-field" data-variant={variant} data-floated={floated ? '' : undefined}>
   <div data-slot="text-field-container">
     {variant === 'outlined' ? (
-      <fieldset data-slot="text-field-outline" aria-hidden="true"><legend>{label}</legend></fieldset>
+      <fieldset data-slot="text-field-outline" aria-hidden="true">
+        {label && <legend>{label}</legend>}
+      </fieldset>
     ) : <span data-slot="text-field-indicator" aria-hidden="true"></span>}
     {label && <label for={id} data-slot="text-field-label">{label}</label>}
     {Astro.slots.has('leading') && <span data-slot="text-field-leading"><slot name="leading" /></span>}

@@ -360,6 +360,33 @@ it('keeps a plain outlined field transparent inside a filled card', () => {
   expect(style('outlined').backgroundColor).toBe('rgba(0, 0, 0, 0)')
 })
 
+it('keeps an empty outlined field legend hidden on focus and with a value', async () => {
+  mount(`
+    <div data-slot="text-field" data-variant="outlined">
+      <div data-slot="text-field-container">
+        <fieldset id="outline" data-slot="text-field-outline" aria-hidden="true"><legend id="notch"></legend></fieldset>
+        <input aria-label="Title" data-slot="text-field-input" placeholder="Your title">
+      </div>
+    </div>
+    <button>Outside</button>
+  `)
+  const title = page.getByRole('textbox', { name: 'Title' })
+  const expectClosedNotch = () => {
+    expect(style('notch').display).toBe('none')
+    expect(element('notch').getBoundingClientRect().width).toBe(0)
+  }
+
+  await title.click()
+  expect(style('outline').borderTopWidth).toBe('2px')
+  expectClosedNotch()
+
+  await title.fill('Atlas')
+  await page.getByRole('button', { name: 'Outside' }).click()
+  await expect.element(title).toHaveValue('Atlas')
+  expect(style('outline').borderTopWidth).toBe('1px')
+  expectClosedNotch()
+})
+
 it('disables overlay motion and loading morphs when reduced motion is enabled', async () => {
   await commands.setReducedMotion(true)
 

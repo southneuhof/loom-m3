@@ -50,7 +50,7 @@ function setTrigger(instance: unknown) {
   <div data-slot="select-field" :data-variant="variant" :data-floated="field.floated || undefined" :data-invalid="field.invalid || undefined">
     <div data-slot="select-trigger-container">
       <fieldset v-if="variant === 'outlined'" data-slot="select-outline" aria-hidden="true">
-        <legend data-slot="select-notch">{{ label }}</legend>
+        <legend v-if="label" data-slot="select-notch">{{ label }}</legend>
       </fieldset>
       <span v-else data-slot="select-indicator" aria-hidden="true" />
       <label v-if="label" :id="labelId" :for="String(attrs.id ?? id)" data-slot="select-label-field">{{ label }}</label>

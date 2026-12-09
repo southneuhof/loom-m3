@@ -140,6 +140,20 @@ test('React server entry covers the existing parts and Material variant contract
   const expected = await baselineExports()
   assert.deepEqual(expected.filter(name => typeof ui[name] !== 'function'), [])
 
+  await t.test('outlined fields render a notch only when they have a label', () => {
+    for (const [slot, render] of [
+      ['text-field', label => h(ui.TextField, { label, defaultValue: 'Atlas' })],
+      ['textarea', label => h(ui.Textarea, { label, defaultValue: 'Atlas' })],
+      ['select', label => h(ui.Select, { defaultValue: 'atlas' }, h(ui.SelectTrigger, { label }))],
+    ]) {
+      const unlabeled = renderToStaticMarkup(render())
+      assert.ok(unlabeled.includes(`data-slot="${slot}-outline"`))
+      assert.ok(!unlabeled.includes(`data-slot="${slot}-notch"`))
+      const labeled = renderToStaticMarkup(render('Project'))
+      assert.ok(labeled.includes(`<legend data-slot="${slot}-notch">Project</legend>`))
+    }
+  })
+
   for (const { family, variants } of manifest) {
     for (const { id } of variants) {
       await t.test(family + ' ' + id, () => {

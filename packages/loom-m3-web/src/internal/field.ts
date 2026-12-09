@@ -75,12 +75,16 @@ export abstract class LoomField<T extends HTMLInputElement | HTMLTextAreaElement
     const { variant, maxLength } = this
     const chrome = variant === 'filled' ? line : outline
     if (container.firstChild !== chrome) container.firstChild?.replaceWith(chrome)
-    if (notch.textContent !== (this.label ?? '')) notch.textContent = this.label ?? ''
     label.htmlFor = this.input.id
     if (this.label) {
+      if (notch.textContent !== this.label) notch.textContent = this.label
+      if (notch.parentNode !== outline) outline.append(notch)
       if (label.parentNode !== container) chrome.after(label)
       if (label.textContent !== this.label) label.textContent = this.label
-    } else label.remove()
+    } else {
+      notch.remove()
+      label.remove()
+    }
 
     this.dataset.variant = variant
     this.toggleAttribute('data-disabled', this.disabled)
@@ -104,7 +108,7 @@ export abstract class LoomField<T extends HTMLInputElement | HTMLTextAreaElement
 
 function fieldParts(doc: Document, slot: string) {
   const notch = slotPart(doc, 'legend', `${slot}-notch`, [])
-  const outline = slotPart(doc, 'fieldset', `${slot}-outline`, [notch], { 'aria-hidden': true })
+  const outline = slotPart(doc, 'fieldset', `${slot}-outline`, [], { 'aria-hidden': true })
   return {
     notch, outline,
     container: slotPart(doc, 'div', `${slot}-container`, [outline]),

@@ -56,7 +56,7 @@ export function Textarea({
       <div data-slot="textarea-container">
         {variant === 'outlined' ? (
           <fieldset data-slot="textarea-outline" aria-hidden="true">
-            <legend data-slot="textarea-notch">{label}</legend>
+            {label && <legend data-slot="textarea-notch">{label}</legend>}
           </fieldset>
         ) : <span data-slot="textarea-indicator" aria-hidden="true" />}
         {label && <label htmlFor={inputId} data-slot="textarea-label">{label}</label>}

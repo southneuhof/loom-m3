@@ -67,7 +67,7 @@ const field = computed(() => resolveFieldState({
   >
     <div data-slot="text-field-container">
       <fieldset v-if="variant === 'outlined'" data-slot="text-field-outline" aria-hidden="true">
-        <legend data-slot="text-field-notch">{{ label }}</legend>
+        <legend v-if="label" data-slot="text-field-notch">{{ label }}</legend>
       </fieldset>
       <span v-else data-slot="text-field-indicator" aria-hidden="true" />
       <label

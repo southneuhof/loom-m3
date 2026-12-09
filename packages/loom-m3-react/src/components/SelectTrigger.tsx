@@ -34,7 +34,9 @@ export function SelectTrigger({
     <div data-slot="select-field" data-variant={variant} data-floated={field.floated || undefined} data-invalid={field.invalid || undefined}>
       <div data-slot="select-trigger-container">
         {variant === 'outlined'
-          ? <fieldset data-slot="select-outline" aria-hidden="true"><legend data-slot="select-notch">{label}</legend></fieldset>
+          ? <fieldset data-slot="select-outline" aria-hidden="true">
+              {label && <legend data-slot="select-notch">{label}</legend>}
+            </fieldset>
           : <span data-slot="select-indicator" aria-hidden="true" />}
         {label && <label id={labelId} htmlFor={triggerId} data-slot="select-label-field">{label}</label>}
         <Root {...props} id={triggerId} ref={setTrigger} className={cn(className)}
