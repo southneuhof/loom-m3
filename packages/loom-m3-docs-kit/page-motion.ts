@@ -5,7 +5,6 @@ type CatalogVisit = {
   height: number
 }
 
-const catalogPath = '/components/'
 const cardSelector = 'a[data-docs-component-card]'
 
 function isVisibleWithin(element: HTMLElement, frame: DOMRect) {
@@ -15,10 +14,12 @@ function isVisibleWithin(element: HTMLElement, frame: DOMRect) {
 }
 
 export function setupPageMotion(content: HTMLElement, scrollPositions: ReadonlyMap<string, number>) {
+  const catalogPath = content.dataset.catalogPath
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const shared = new WeakMap<AbortSignal, () => void>()
 
   document.addEventListener('astro:before-preparation', event => {
+    if (!catalogPath) return
     const load = event.loader
     event.loader = async () => {
       await load()

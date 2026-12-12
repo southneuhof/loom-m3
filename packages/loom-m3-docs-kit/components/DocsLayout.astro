@@ -1,0 +1,60 @@
+---
+import type { ComponentProps } from 'astro/types'
+import { ClientRouter } from 'astro:transitions'
+import fontUrl from '../assets/google-sans-flex-latin.woff2?url'
+import DocsShell from './DocsShell.astro'
+
+interface Props extends ComponentProps<typeof DocsShell> {
+  siteName: string
+  themeKey: string
+  favicon?: string
+  description?: string
+}
+
+const { siteName, themeKey, favicon, description, ...shell } = Astro.props
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
+---
+
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-key={themeKey}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline media="(prefers-reduced-motion: no-preference)">@view-transition { navigation: auto; }</style>
+    <title>{shell.title} | {siteName}</title>
+    {favicon && <link rel="icon" href={favicon} />}
+    {description && <meta name="description" content={description} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
+    <ClientRouter fallback="animate" />
+    <script is:inline>
+      {
+        const key = document.documentElement.dataset.themeKey
+        const media = window.matchMedia('(prefers-color-scheme: dark)')
+        let preference
+        try {
+          preference = localStorage.getItem(key)
+          if (preference === null) {
+            preference = localStorage.getItem('starlight-theme')
+            if (preference === 'light' || preference === 'dark') localStorage.setItem(key, preference)
+          }
+        } catch {}
+        const setTheme = (dark) => {
+          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        }
+        setTheme(preference === 'dark' || (preference !== 'light' && media.matches))
+        media.addEventListener('change', (event) => {
+          try { preference = localStorage.getItem(key) } catch {}
+          if (preference !== 'light' && preference !== 'dark') setTheme(event.matches)
+        })
+      }
+    </script>
+  </head>
+  <body>
+    <DocsShell {...shell}>
+      <slot name="brand" slot="brand" />
+      <slot />
+    </DocsShell>
+  </body>
+</html>

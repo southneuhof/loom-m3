@@ -1,7 +1,8 @@
 ---
-import { ClientRouter } from 'astro:transitions'
-import fontUrl from '../assets/google-sans-flex-latin.woff2?url'
-import DocsShell from './DocsShell.astro'
+import DocsLayout from '@southneuhof/loom-m3-docs-kit/DocsLayout.astro'
+import DocsBrand from '../components/DocsBrand.astro'
+import { componentGroups, docsLinks } from '../lib/component-groups'
+import { docsLink, frameworkFromPath, frameworkSuffix, hasFrameworkPrefix } from '../lib/frameworks'
 import '../styles/loom.css'
 
 interface Props {
@@ -9,45 +10,30 @@ interface Props {
   description?: string
 }
 
-const { title, description } = Astro.props
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined
-
+const path = Astro.url.pathname.replace(/\/?$/, '/')
+const framework = frameworkFromPath(path)
+const suffix = frameworkSuffix(path)
+const component = suffix?.startsWith('/components/') && suffix !== '/components/'
+const navigation = [
+  ...docsLinks.map(link => docsLink(path, link)),
+  ...componentGroups.map(group => ({
+    title: group.title,
+    links: group.components.map(({ title, name }) => docsLink(path, { title, href: `/components/${name}/` })),
+  })),
+]
 ---
 
-<!doctype html>
-<html lang="en" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | Loom M3</title>
-    {description && <meta name="description" content={description} />}
-    {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
-    <ClientRouter fallback="swap" />
-    <script is:inline>
-      {
-        const media = window.matchMedia('(prefers-color-scheme: dark)')
-        let preference
-        try {
-          preference = localStorage.getItem('loom-m3-docs-theme')
-          if (preference === null) {
-            preference = localStorage.getItem('starlight-theme')
-            if (preference === 'light' || preference === 'dark') localStorage.setItem('loom-m3-docs-theme', preference)
-          }
-        } catch {}
-        const setTheme = (dark) => {
-          document.documentElement.classList.toggle('dark', dark)
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        }
-        setTheme(preference === 'dark' || (preference !== 'light' && media.matches))
-        media.addEventListener('change', (event) => {
-          try { preference = localStorage.getItem('loom-m3-docs-theme') } catch {}
-          if (preference !== 'light' && preference !== 'dark') setTheme(event.matches)
-        })
-      }
-    </script>
-  </head>
-  <body>
-    <DocsShell title={title}><slot /></DocsShell>
-  </body>
-</html>
+<DocsLayout
+  {...Astro.props}
+  siteName="Loom M3"
+  themeKey="loom-m3-docs-theme"
+  navigation={navigation}
+  parent={component ? docsLink(path, { title: 'Components', href: '/components/' }) : undefined}
+  indexable={hasFrameworkPrefix(path) || ['/', '/theming/', '/shape-library/'].includes(path)}
+  searchScope={framework}
+  shared={!suffix}
+  catalogPath="/components/"
+>
+  <DocsBrand framework={framework} slot="brand" />
+  <slot />
+</DocsLayout>

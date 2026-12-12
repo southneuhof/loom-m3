@@ -82,7 +82,7 @@ import SearchBar from '@southneuhof/loom-m3-astro/SearchBar.astro'
     dialog.open = false
     resetResults()
   })
-  document.addEventListener('docs:framework-change', resetResults)
+  document.addEventListener('docs:scope-change', resetResults)
 
   query.addEventListener('input', () => {
     window.clearTimeout(timer)
@@ -97,8 +97,8 @@ import SearchBar from '@southneuhof/loom-m3-astro/SearchBar.astro'
     timer = window.setTimeout(async () => {
       try {
         const pagefind = await import(pagefindPath)
-        const framework = document.querySelector('[data-docs-framework]').dataset.docsFramework
-        const { results: matches } = await pagefind.search(term, { filters: { framework: { any: [framework, 'shared'] } } })
+        const scope = document.querySelector('.loom-docs').dataset.docsScope
+        const { results: matches } = await pagefind.search(term, scope ? { filters: { scope: { any: [scope, 'shared'] } } } : undefined)
         if (current !== request) return
         const showPage = async (start, moveFocus) => {
           const hits = await Promise.all(matches.slice(start, start + pageSize).map(match => match.data()))

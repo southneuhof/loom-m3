@@ -3,12 +3,11 @@ import Button from '@southneuhof/loom-m3-astro/Button.astro'
 import Chip from '@southneuhof/loom-m3-astro/Chip.astro'
 import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
 import ComponentHeroMedia from './ComponentHeroMedia.astro'
-import DocsHero from './DocsHero.astro'
-import DocsToc from './DocsToc.astro'
+import DocsHero from '@southneuhof/loom-m3-docs-kit/DocsHero.astro'
+import DocsToc from '@southneuhof/loom-m3-docs-kit/DocsToc.astro'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { componentGroups } from '../lib/component-groups'
 import { frameworkMetadata, frameworkPath, type FrameworkId } from '../lib/frameworks'
-import '../styles/docs.css'
 
 interface Props {
   framework: FrameworkId

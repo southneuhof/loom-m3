@@ -1,32 +1,32 @@
 ---
 import IconButton from '@southneuhof/loom-m3-astro/IconButton.astro'
-import DocsNavigation from '../components/DocsNavigation.astro'
-import DocsBrand from '../components/DocsBrand.astro'
-import DocsSearch from '../components/DocsSearch.astro'
-import { frameworkFromPath, frameworkPath, frameworkSuffix, hasFrameworkPrefix } from '../lib/frameworks'
+import DocsNavigation from './DocsNavigation.astro'
+import DocsSearch from './DocsSearch.astro'
+import type { DocsLink, DocsNavigation as Navigation } from '../navigation'
 import '../styles/layout.css'
+import '../styles/docs.css'
 
 interface Props {
   title: string
+  navigation: Navigation
+  parent?: DocsLink
+  indexable?: boolean
+  searchScope?: string
+  shared?: boolean
+  catalogPath?: string
 }
 
-const { title } = Astro.props
-const { pathname } = Astro.url
-const framework = frameworkFromPath(pathname)
-const prefixed = hasFrameworkPrefix(pathname)
-const suffix = frameworkSuffix(pathname)
-const componentPage = suffix?.startsWith('/components/') && suffix !== '/components/'
-const componentsIndex = frameworkPath(framework, '/components/', { unprefixedWeb: !prefixed })
-const indexable = prefixed || ['/', '/theming/', '/shape-library/'].includes(pathname.replace(/\/?$/, '/'))
+const { title, navigation, parent, indexable = true, searchScope, shared, catalogPath } = Astro.props
+const scope = shared ? 'shared' : searchScope
 const production = import.meta.env.PROD
 ---
 
-<div class="loom-docs" data-docs-framework={framework}>
+<div class="loom-docs" data-docs-scope={searchScope}>
   <a class="docs-skip m3-focus-ring" href="#content">Skip to content</a>
   <div class="docs-shell">
     <aside class="docs-sidebar">
-      <DocsBrand framework={framework} />
-      <DocsNavigation framework={framework} prefixed={prefixed} />
+      <slot name="brand" />
+      <DocsNavigation items={navigation} />
     </aside>
     <header class="docs-toolbar">
       <IconButton type="button" class="docs-menu-toggle" ariaLabel="Open navigation" aria-controls="docs-mobile-navigation" aria-expanded="false">
@@ -34,7 +34,7 @@ const production = import.meta.env.PROD
       </IconButton>
       <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
         <ol>
-          {componentPage && <li><a href={componentsIndex} class="m3-focus-ring">Components</a><span aria-hidden="true">/</span></li>}
+          {parent && <li><a href={parent.href} class="m3-focus-ring">{parent.title}</a><span aria-hidden="true">/</span></li>}
           <li><span aria-current="page">{title}</span></li>
         </ol>
       </nav>
@@ -47,29 +47,28 @@ const production = import.meta.env.PROD
       </div>
     </header>
     <div class="docs-content-frame">
-      <main id="content" class="docs-main" tabindex="-1" data-pagefind-body={indexable || undefined}
-        data-pagefind-ignore={indexable ? undefined : 'all'} data-pagefind-filter={`framework:${suffix ? framework : 'shared'}`}>
+      <main id="content" class="docs-main" data-catalog-path={catalogPath} tabindex="-1" data-pagefind-body={indexable || undefined}
+        data-pagefind-ignore={indexable ? undefined : 'all'} data-pagefind-filter={scope && `scope:${scope}`}>
         <div data-docs-page><slot /></div>
       </main>
     </div>
   </div>
   <dialog id="docs-mobile-navigation" class="docs-mobile-nav" aria-label="Documentation navigation">
     <div class="docs-mobile-nav-header">
-      <DocsBrand framework={framework} />
+      <slot name="brand" />
       <form method="dialog">
         <IconButton type="submit" ariaLabel="Close navigation" autofocus>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </IconButton>
       </form>
     </div>
-    <DocsNavigation framework={framework} prefixed={prefixed} />
+    <DocsNavigation items={navigation} />
   </dialog>
 </div>
 
 <script>
   import { swapFunctions } from 'astro:transitions/client'
-  import { syncFramework } from '../lib/framework-preference'
-  import { setupPageMotion } from '../lib/page-motion'
+  import { setupPageMotion } from '../page-motion'
 
   const root = document.documentElement
   const theme = document.querySelector('.docs-theme-control')
@@ -81,7 +80,7 @@ const production = import.meta.env.PROD
   theme?.addEventListener('click', () => {
     const dark = root.classList.toggle('dark')
     root.dataset.theme = dark ? 'dark' : 'light'
-    try { localStorage.setItem('loom-m3-docs-theme', root.dataset.theme) } catch {}
+    try { localStorage.setItem(root.dataset.themeKey!, root.dataset.theme) } catch {}
   })
 
   const menu = document.querySelector<HTMLButtonElement>('.docs-menu-toggle')
@@ -131,7 +130,6 @@ const production = import.meta.env.PROD
         if (value === null) content.removeAttribute(attribute)
         else content.setAttribute(attribute, value)
       }
-      syncFramework(event.to.pathname)
 
       content.scrollTop = event.navigationType === 'traverse'
         ? scrollPositions.get(event.to.href) ?? 0

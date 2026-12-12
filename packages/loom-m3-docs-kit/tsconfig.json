@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "types": ["@expressive-code/plugin-line-numbers"] },
+  "include": [".astro/types.d.ts", "**/*"]
+}

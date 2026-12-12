@@ -10,8 +10,9 @@
   --docs-page-transition-duration: 200ms;
   --docs-hero-transition-duration: 400ms;
   --docs-hero-transition-easing: cubic-bezier(.22, 1, .36, 1);
-  view-transition-name: none;
 }
+
+:root[data-astro-transition] { view-transition-name: none; }
 
 .loom-docs {
   color: var(--md-sys-color-on-surface);
@@ -92,6 +93,7 @@
 
 .docs-navigation {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: .5rem;
   min-block-size: 0;
@@ -100,7 +102,16 @@
   overscroll-behavior-block: contain;
 }
 
-.docs-navigation .docs-nav-link { inline-size: 100%; justify-content: start; }
+.docs-navigation .docs-nav-link {
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 2.5rem;
+  padding-block: .5rem;
+  justify-content: start;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .docs-navigation .docs-nav-link[data-variant="text"] { --m3-action-fg: var(--md-sys-color-on-surface-variant); }
 .docs-nav-group summary { list-style: none; cursor: pointer; }
 .docs-nav-group summary .docs-nav-link { justify-content: space-between; }
@@ -194,10 +205,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .docs-main { view-transition-name: docs-route-page; }
+  [data-astro-transition-fallback="old"] .docs-main { animation: docs-route-exit 100ms var(--docs-view-transition-easing) both; }
+  [data-astro-transition-fallback="new"] .docs-main { animation: docs-route-enter 200ms linear 100ms both; }
   .docs-main[data-docs-catalog-motion] { view-transition-name: docs-page; }
   [data-docs-shared-page] { view-transition-name: docs-component-hero; }
 
-  ::view-transition {
+  :root[data-astro-transition]::view-transition {
     clip-path: inset(
       var(--docs-toolbar-height)
       var(--docs-frame-gap) var(--docs-frame-gap)

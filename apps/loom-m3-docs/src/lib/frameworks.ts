@@ -1,3 +1,5 @@
+import type { DocsLink } from '@southneuhof/loom-m3-docs-kit/navigation'
+
 export const frameworks = ['web', 'vue', 'react', 'astro'] as const
 export type FrameworkId = (typeof frameworks)[number]
 export const defaultFramework: FrameworkId = 'web'
@@ -52,4 +54,11 @@ export function frameworkSuffix(pathname: string) {
 export function switchFrameworkPath(currentPathname: string, targetFramework: FrameworkId) {
   const suffix = frameworkSuffix(currentPathname)
   return suffix ? frameworkPath(targetFramework, suffix) : currentPathname
+}
+
+export function docsLink(path: string, link: DocsLink) {
+  const suffix = frameworkSuffix(link.href)
+  if (!suffix) return link
+  const href = frameworkPath(frameworkFromPath(path), suffix, { unprefixedWeb: !hasFrameworkPrefix(path) })
+  return { ...link, href }
 }

@@ -21,7 +21,7 @@ function savedFramework() {
 }
 
 export function syncFramework(pathname: string) {
-  const shell = document.querySelector<HTMLElement>('[data-docs-framework]')
+  const shell = document.querySelector<HTMLElement>('[data-docs-scope]')
   if (!shell) return
 
   const shared = !frameworkSuffix(pathname)
@@ -39,11 +39,11 @@ export function syncFramework(pathname: string) {
   }
 
   if (shared) {
-    for (const link of shell.querySelectorAll<HTMLAnchorElement>('[data-framework-link]')) {
-      const suffix = link.dataset.frameworkLink
+    for (const link of shell.querySelectorAll<HTMLAnchorElement>('.docs-navigation a, .docs-pagination a, [data-framework-link]')) {
+      const suffix = frameworkSuffix(link.pathname)
       if (suffix) link.href = frameworkPath(framework, suffix)
     }
-    for (const link of shell.querySelectorAll<HTMLAnchorElement>('[data-docs-page] a[href^="/"]:not([data-framework-link])')) {
+    for (const link of shell.querySelectorAll<HTMLAnchorElement>('[data-docs-page] a[href^="/"]:not([data-framework-link], .docs-pagination a)')) {
       const href = sharedPageHrefs.get(link) ?? link.getAttribute('href') ?? ''
       const path = href.split(/[?#]/, 1)[0] ?? ''
       if (hasFrameworkPrefix(path)) continue
@@ -54,8 +54,8 @@ export function syncFramework(pathname: string) {
     }
   }
 
-  if (shell.dataset.docsFramework !== framework) {
-    shell.dataset.docsFramework = framework
-    document.dispatchEvent(new Event('docs:framework-change'))
+  if (shell.dataset.docsScope !== framework) {
+    shell.dataset.docsScope = framework
+    document.dispatchEvent(new Event('docs:scope-change'))
   }
 }

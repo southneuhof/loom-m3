@@ -1,0 +1,34 @@
+---
+import Button from '@southneuhof/loom-m3-astro/Button.astro'
+import type { DocsNavigation } from '../navigation'
+
+interface Props {
+  items: DocsNavigation
+}
+
+const { items } = Astro.props
+const path = Astro.url.pathname.replace(/\/?$/, '/')
+---
+
+<nav aria-label="Main navigation" class="docs-navigation">
+  {items.map(item => 'href' in item ? (
+    <Button href={item.href} variant={path === item.href ? 'tonal' : 'text'} aria-current={path === item.href ? 'page' : undefined} class="docs-nav-link">
+      {item.icon && <svg slot="leading" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={item.icon} /></svg>}
+      <span>{item.title}</span>
+    </Button>
+  ) : (
+    <details class="docs-nav-group" open={item.links.some(link => path === link.href)}>
+      <summary class="m3-focus-ring">
+        <Button as="span" variant="text" class="docs-nav-link">
+          <span>{item.title}</span>
+          <svg slot="trailing" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </Button>
+      </summary>
+      <ul>
+        {item.links.map(({ href, title }) => (
+          <li><Button href={href} variant={path === href ? 'tonal' : 'text'} aria-current={path === href ? 'page' : undefined} class="docs-nav-link">{title}</Button></li>
+        ))}
+      </ul>
+    </details>
+  ))}
+</nav>

@@ -53,7 +53,7 @@ const { label } = frameworkMetadata(framework)
   }, true)
 
   syncFramework(location.pathname)
-  document.addEventListener('astro:page-load', () => syncFramework(location.pathname))
+  document.addEventListener('astro:after-swap', () => syncFramework(location.pathname))
 </script>
 
 <style>
