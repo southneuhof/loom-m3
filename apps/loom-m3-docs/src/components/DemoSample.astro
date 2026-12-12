@@ -1,0 +1,164 @@
+---
+interface Props { name: string }
+
+const { name } = Astro.props
+const destinations = [
+  ['Explore', 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm-5 15 3-7 7-3-3 7Z'],
+  ['Saved', 'M5 3h14v19l-7-4-7 4Z'],
+  ['Trips', 'M8 3h8v3h5v14H3V6h5zm2 3h4V5h-4z'],
+]
+const trails = ['Lakeside trail', 'Pine forest walk', 'North ridge loop']
+const star = 'M12 2l3 6.2 6.8 1-4.9 4.8 1.1 6.8-6-3.2-6 3.2L7.1 14 2.2 9.2l6.8-1z'
+---
+
+{name === 'button' && <loom-button>
+  <svg slot="leading" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5 3h14v19l-7-4-7 4Z" /></svg>
+  Save trail
+</loom-button>}
+{name === 'icon-button' && <loom-icon-button aria-label="Favorite">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d={star} /></svg>
+  <svg slot="selected" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d={star} /></svg>
+</loom-icon-button>}
+{name === 'fab' && <loom-fab aria-label="New trip">
+  <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" /></svg>
+  <span>New trip</span>
+</loom-fab>}
+{name === 'button-group' && <loom-button-group value="Week" aria-label="View">
+  {['Day', 'Week', 'Month'].map(value => <loom-button-group-item value={value}>{value}</loom-button-group-item>)}
+</loom-button-group>}
+{name === 'split-button' && <loom-split-button menu-aria-label="More save options">
+  <span slot="primary">Save</span>
+  <loom-split-button-menu-item slot="menu">Save a copy</loom-split-button-menu-item>
+  <loom-split-button-menu-item slot="menu">Export as PDF</loom-split-button-menu-item>
+</loom-split-button>}
+{name === 'fab-menu' && <loom-fab-menu aria-label="Create" close-aria-label="Close">
+  <loom-fab-menu-item>New folder</loom-fab-menu-item>
+  <loom-fab-menu-item>New document</loom-fab-menu-item>
+</loom-fab-menu>}
+{name === 'accordion' && <loom-accordion>
+  {['Distance', 'Elevation'].map((label, i) => <loom-accordion-item value={label}>
+    <loom-accordion-trigger>{label}</loom-accordion-trigger>
+    <loom-accordion-content>{i ? '240 m' : '6 km'}</loom-accordion-content>
+  </loom-accordion-item>)}
+</loom-accordion>}
+{name === 'card' && <loom-card>
+  <img src="/media/trails/lake.webp" width="512" height="288" alt="Alpine lake" style="width:100%;height:7rem;object-fit:cover" />
+  <span slot="footer" class="m3-title-medium" style="display:block;padding:1rem">Lakeside trail</span>
+</loom-card>}
+{name === 'carousel' && <loom-carousel aria-label="Trail photos" style="--m3-carousel-item-height: 10rem">
+  {['lake', 'forest', 'canyon', 'meadow', 'coast', 'waterfall'].map(photo => <loom-carousel-item aria-label={photo}>
+    <img src={'/media/trails/' + photo + '.webp'} alt={photo} draggable="false" />
+  </loom-carousel-item>)}
+</loom-carousel>}
+{name === 'dialog' && <loom-dialog>
+  <loom-dialog-trigger><loom-button>Open dialog</loom-button></loom-dialog-trigger>
+  <loom-dialog-content data-sample>
+    <loom-dialog-header><loom-dialog-title>Trip details</loom-dialog-title><loom-dialog-description>Lakeside trail · 6 km</loom-dialog-description></loom-dialog-header>
+    <loom-dialog-footer><loom-dialog-close><loom-button>Done</loom-button></loom-dialog-close></loom-dialog-footer>
+  </loom-dialog-content>
+</loom-dialog>}
+{name === 'divider' && <div class="divider-row">Upcoming<loom-divider data-sample />Past trips</div>}
+{name === 'list-item' && <loom-list-item interactive>
+  <span slot="overline">Weekend trip</span>Lakeside trail<span slot="supporting">6 km · Easy</span>
+</loom-list-item>}
+{name === 'popover' && <loom-popover>
+  <loom-popover-trigger><loom-button>Trail details</loom-button></loom-popover-trigger>
+  <loom-popover-content data-sample aria-label="Trail details"><div style="padding:1rem">6 km · Easy</div></loom-popover-content>
+</loom-popover>}
+{name === 'sheet' && <loom-sheet>
+  <loom-sheet-trigger><loom-button>Open sheet</loom-button></loom-sheet-trigger>
+  <loom-sheet-content data-sample>
+    <loom-sheet-header><loom-sheet-title>Saved trips</loom-sheet-title><loom-sheet-description>Lakeside trail · 6 km</loom-sheet-description></loom-sheet-header>
+    <loom-sheet-footer><loom-sheet-close><loom-button>Done</loom-button></loom-sheet-close></loom-sheet-footer>
+  </loom-sheet-content>
+</loom-sheet>}
+{name === 'tooltip' && <loom-tooltip delay-duration="200">
+  <loom-tooltip-trigger><loom-button variant="outlined">Hover or focus</loom-button></loom-tooltip-trigger>
+  <loom-tooltip-content data-sample><span slot="title">Sharing</span>Copy the trail link</loom-tooltip-content>
+</loom-tooltip>}
+{name === 'badge' && <span class="m3-title-large">Inbox <loom-badge data-sample /></span>}
+{name === 'loading-indicator' && <loom-loading-indicator label="Loading trips" />}
+{name === 'progress' && <div class="progress-pair">
+  <loom-linear-progress data-sample aria-label="Download" />
+  <loom-circular-progress data-sample aria-label="Download" />
+</div>}
+{name === 'skeleton' && <loom-skeleton style="width:12rem;max-width:100%;height:4rem" />}
+{name === 'snackbar' && <loom-snackbar duration="0" action-label="Undo" />}
+{name === 'app-bar' && <loom-app-bar subtitle="Weekend trip">
+  <svg slot="navigation" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z" /></svg>
+</loom-app-bar>}
+{name === 'context-menu' && <loom-context-menu>
+  <loom-context-menu-trigger tabindex="0" style="display:block;padding:1.5rem;border:1px dashed currentColor;border-radius:1rem">Right-click for actions</loom-context-menu-trigger>
+  <loom-context-menu-content data-sample aria-label="File actions">
+    <loom-context-menu-item>Duplicate</loom-context-menu-item>
+    <loom-context-menu-separator />
+    <loom-context-menu-item>Move to folder</loom-context-menu-item>
+  </loom-context-menu-content>
+</loom-context-menu>}
+{name === 'menu' && <loom-menu>
+  <loom-menu-trigger><loom-button>Open menu</loom-button></loom-menu-trigger>
+  <loom-menu-content data-sample aria-label="File actions">
+    <loom-menu-item>Rename</loom-menu-item>
+    <loom-menu-item>Duplicate</loom-menu-item>
+    <loom-menu-separator />
+    <loom-menu-item>Archive</loom-menu-item>
+  </loom-menu-content>
+</loom-menu>}
+{name === 'navigation-bar' && <loom-navigation-bar aria-label="Destinations">
+  {destinations.map(([label, path]) => <loom-navigation-bar-item data-destination={label}>
+    <svg slot="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d={path} /></svg>
+    {label}
+  </loom-navigation-bar-item>)}
+</loom-navigation-bar>}
+{name === 'navigation-rail' && <loom-navigation-rail aria-label="Destinations">
+  {destinations.map(([label, path]) => <loom-navigation-rail-item data-destination={label}>
+    <svg slot="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d={path} /></svg>
+    {label}
+  </loom-navigation-rail-item>)}
+</loom-navigation-rail>}
+{name === 'tabs' && <loom-tabs default-value="Explore">
+  <loom-tabs-list aria-label="Destinations">{destinations.map(([label]) => <loom-tabs-trigger value={label}>{label}</loom-tabs-trigger>)}</loom-tabs-list>
+  {destinations.map(([label], i) => <loom-tabs-content value={label}><p style="padding:1rem">{trails[i]}</p></loom-tabs-content>)}
+</loom-tabs>}
+{name === 'toolbar' && <loom-toolbar aria-label="Edit selection">
+  {['Cut', 'Copy', 'Paste'].map(action => <loom-toolbar-button><span class="m3-label-large" style="display:block;padding:.5rem .75rem">{action}</span></loom-toolbar-button>)}
+</loom-toolbar>}
+{name === 'checkbox' && <loom-checkbox label="Include photos" />}
+{name === 'chip' && <loom-chip>Waterfalls</loom-chip>}
+{name === 'combobox' && <loom-combobox>
+  <loom-combobox-anchor data-sample>
+    <loom-combobox-input aria-label="City" placeholder="Search cities" />
+    <loom-combobox-cancel />
+    <loom-combobox-trigger />
+  </loom-combobox-anchor>
+  <loom-combobox-content aria-label="Cities">
+    <loom-combobox-empty>No matching cities</loom-combobox-empty>
+    {['Berlin', 'Barcelona', 'Lisbon'].map(city => <loom-combobox-item value={city}>{city}</loom-combobox-item>)}
+  </loom-combobox-content>
+</loom-combobox>}
+{name === 'radio-group' && <loom-radio-group default-value="Easy" aria-label="Difficulty">
+  {['Easy', 'Hard'].map(label => <loom-radio-group-item value={label} label={label} />)}
+</loom-radio-group>}
+{name === 'select' && <loom-select>
+  <loom-select-trigger data-sample label="Difficulty" placeholder="Choose a level" data-error="Choose a level" />
+  <loom-select-content aria-label="Difficulty">
+    {['Easy', 'Moderate', 'Hard'].map(level => <loom-select-item value={level}>{level}</loom-select-item>)}
+  </loom-select-content>
+</loom-select>}
+{name === 'slider' && <loom-slider aria-label="Volume" value="60" />}
+{name === 'switch' && <loom-switch label="Notifications" />}
+{name === 'date-picker' && <loom-date-picker value="2026-11-12" label="Departure" data-error="Select another date" />}
+{name === 'time-picker' && <loom-time-picker label="Departure" value="14:30:00" />}
+{name === 'search-bar' && <loom-search-bar aria-label="Search trails" value="Lake" />}
+{name === 'search-view' && <loom-search-view aria-label="Search trails" placeholder="Search trails" trigger-label="Search trails">
+  <ul style="padding:1rem">{trails.map(trail => <li style="padding:.5rem" data-trail>{trail}</li>)}</ul>
+</loom-search-view>}
+{name === 'text-field' && <loom-text-field label="Trail name" value="Lakeside" max-length="32" data-error="Name already taken" />}
+{name === 'textarea' && <loom-textarea label="Trip notes" value="Meet at the trailhead." max-length="180" data-error="Add a meeting time" />}
+
+<style>
+  .divider-row { display: flex; gap: 1rem; align-items: center; }
+  .divider-row:has([orientation="horizontal"]) { flex-direction: column; align-items: stretch; }
+  loom-divider[orientation="vertical"] { height: 3rem; }
+  .progress-pair { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: center; }
+</style>

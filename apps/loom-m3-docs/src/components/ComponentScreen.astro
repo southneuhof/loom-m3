@@ -1,0 +1,136 @@
+---
+interface Props {
+  name: string
+  compact: boolean
+}
+
+const { name, compact } = Astro.props
+const titles: Record<string, string> = {
+  accordion: 'Trip details',
+  card: 'For you',
+  carousel: 'Explore trails',
+  divider: 'Downloads',
+  'list-item': 'Recent trips',
+  skeleton: 'Nearby trails',
+  'button-group': 'Plan a trip',
+  checkbox: 'Map layers',
+  combobox: 'Destination',
+  'radio-group': 'Distance units',
+  select: 'Trail preferences',
+  slider: 'Trail alerts',
+  switch: 'Offline maps',
+  'text-field': 'New trip',
+  textarea: 'Trip journal',
+  'search-view': 'Find a trail',
+  'loading-indicator': 'Finding trails',
+  progress: 'Offline maps',
+  'fab-menu': 'Trip journal',
+}
+const title = titles[name]
+const trails: Record<string, [string, string, string]> = {
+  button: ['meadow', 'Alpine meadow', '3.8 km · Easy · 1 hr'],
+  'split-button': ['canyon', 'Canyon rim', '8 km · Moderate · 3 hr'],
+  fab: ['forest', 'Fern valley', '5.1 km · Easy · 1 hr 20 min'],
+  badge: ['lake', 'Lakeside trail', '6.2 km · Easy · 1 hr 30 min'],
+  'navigation-bar': ['coast', 'Coastal path', '4.5 km · Easy · 1 hr'],
+  toolbar: ['waterfall', 'Waterfall loop', '6.8 km · Moderate · 2 hr'],
+  snackbar: ['forest', 'Fern valley', '5.1 km · Easy · 1 hr 20 min'],
+  sheet: ['lake', 'Lakeside trail', '6.2 km · Easy · 1 hr 30 min'],
+  chip: ['meadow', 'Alpine meadow', '3.8 km · Easy · 1 hr'],
+}
+const trail = trails[name]
+const top = (!compact && title) || ['app-bar', 'icon-button', 'search-bar', 'tabs'].includes(name)
+const modal = ['dialog', 'date-picker', 'time-picker', 'sheet'].includes(name)
+const edge = compact ? 64 : 112
+const framed = !compact || ['app-bar', 'search-bar', 'tabs', 'badge', 'navigation-bar', 'sheet', 'toolbar', 'snackbar', 'divider', 'text-field', 'textarea', 'slider', 'date-picker', 'time-picker'].includes(name)
+const offset = compact ? 0 : title ? 42 : trail ? 56 : 0
+---
+
+<div class="art" data-component-specimen={name} data-pagefind-ignore>
+  {!compact && (
+    <svg viewBox="0 0 400 320" preserveAspectRatio="none">
+      <rect width="400" height="320" fill="#4e60f8" />
+      <path d="M-20-10H364C390 63 341 135 363 217S309 375 176 340L-12 341C59 305 88 194 35 145S-7 60-20-10" fill="#59eef7" />
+      <path d="M100-22C51 97 273 112 281-22" fill="#4e60f8" />
+      <path d="M280 215C308 177 391 255 365 309L346 340H279Z" fill="#ff6c08" />
+    </svg>
+  )}
+  <svg viewBox={compact ? '-192 -100 384 200' : '-192 -150 384 300'} fill="var(--ink)">
+    {framed && (
+      <g>
+        <rect x={compact ? -136 : -148} y={top ? -edge : trail ? edge - 500 : -250}
+          width={compact ? 272 : 296} height="500" rx="15" fill="var(--paper)" stroke="var(--frame)" stroke-width="5" />
+        {top && (
+          <g transform={`translate(0 ${19 - edge})`}>
+            <text x="-119" y="4" font-size="10" font-weight="600">9:30</text>
+            <path d="M91-3q6-5 12 0l-6 7zM102 4h9V-5zM115-4h6v8h-6zM117-5h2v2h-2z" />
+          </g>
+        )}
+        {!compact && title && (
+          <g transform="translate(0 -55)">
+            <path d="M-113-6l-6 6 6 6m-6-6h14" class="stroke" />
+            <text x="-84" y="6" font-size="19">{title}</text>
+            {[-5, 0, 5].map(cy => <circle cx="119" cy={cy} r="1.6" />)}
+          </g>
+        )}
+        {!compact && trail && (
+          <g>
+            <image href={`/media/trails/${trail[0]}.webp`} x="-145" y="-241" width="290" height={name === 'sheet' ? 235 : 184} preserveAspectRatio="xMidYMid slice" />
+            {name !== 'sheet' && (
+              <g>
+                <text x="-125" y="-23" font-size="22">{trail[1]}</text>
+                <text x="-125" y="-1" font-size="13" fill="var(--muted)">{trail[2]}</text>
+              </g>
+            )}
+          </g>
+        )}
+        {modal && <rect x={compact ? -133.5 : -145.5} y={trail ? edge - 503 : -250} width={compact ? 267 : 291} height="500" rx="13" fill="#16131f" opacity=".24" />}
+      </g>
+    )}
+    <g transform={`translate(0 ${offset})`}>
+      <slot />
+    </g>
+    {framed && trail && <path d={`M-49 ${edge - 11}h98`} stroke="var(--ink)" stroke-linecap="round" stroke-width="3" />}
+  </svg>
+</div>
+
+<style>
+  .art {
+    --ground: light-dark(#e2e1fa, #343449);
+    --frame: light-dark(#afadbd, #787585);
+    --paper: var(--md-sys-color-surface);
+    --panel: var(--md-sys-color-surface-container);
+    --raised: var(--md-sys-color-surface-container-high);
+    --ink: var(--md-sys-color-on-surface);
+    --muted: var(--md-sys-color-on-surface-variant);
+    --line: var(--md-sys-color-outline-variant);
+    --primary: var(--md-sys-color-primary);
+    --on-primary: var(--md-sys-color-on-primary);
+    --tonal: light-dark(#cbb5ff, #513b7c);
+    --on-tonal: light-dark(#4d3976, #eadfff);
+    --secondary: light-dark(#e3e1fa, #45445f);
+    --pink: light-dark(#f8b1ff, #673668);
+    position: relative;
+    overflow: clip;
+    background: var(--ground);
+    font: 450 14px var(--md-ref-typeface-brand);
+  }
+
+  .art:is([data-component-specimen="loading-indicator"], [data-component-specimen="progress"]) {
+    background: var(--md-sys-color-surface-container-low);
+  }
+
+  .art > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .stroke {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.8;
+  }
+</style>

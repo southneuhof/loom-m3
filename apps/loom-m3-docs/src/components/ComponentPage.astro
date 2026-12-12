@@ -1,5 +1,4 @@
 ---
-import ButtonHeroMedia from './ButtonHeroMedia.astro'
 import ComponentHeroMedia from './ComponentHeroMedia.astro'
 import ImplementationDetails from './ImplementationDetails.astro'
 import DocsArticle from '../layouts/DocsArticle.astro'
@@ -16,7 +15,6 @@ interface Props {
 const { framework, component: { name, title, description } } = Astro.props
 const implementation = componentImplementation(framework, name)
 const detail = componentDetailCopy[name]
-const button = name === 'button'
 const exampleTitle = detail?.exampleTitle ?? 'Example'
 const headings = [
   { depth: 2, slug: framework + '-preview', text: exampleTitle },
@@ -31,8 +29,8 @@ const headings = [
   headings={headings}
   component
   splitHero={Boolean(detail)}
-  overviewId={button ? 'button-overview' : undefined}
+  overviewId={name === 'button' ? 'button-overview' : undefined}
 >
-  {button ? <ButtonHeroMedia slot="hero-media" /> : <ComponentHeroMedia slot="hero-media" name={name} />}
+  <ComponentHeroMedia slot="hero-media" name={name} />
   <ImplementationDetails name={name} title={exampleTitle} implementation={implementation} />
 </DocsArticle>

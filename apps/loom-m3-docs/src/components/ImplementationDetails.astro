@@ -1,6 +1,7 @@
 ---
 import type { ComponentImplementation } from '../lib/catalog'
 import DocsExample from '@southneuhof/loom-m3-docs-kit/DocsExample.astro'
+import DemoControls from './DemoControls.astro'
 import ImplementationReference from './ImplementationReference.astro'
 
 interface Props {
@@ -16,7 +17,9 @@ const { id, source, Preview } = implementation
 <section id={id + '-preview'} class="docs-implementation-section">
   <h2>{title}</h2>
   <DocsExample codeId={id + '-code'} source={source}>
-    <Preview demo={name} />
+    <DemoControls name={name}>
+      <Preview demo={name} />
+    </DemoControls>
   </DocsExample>
 </section>
 
