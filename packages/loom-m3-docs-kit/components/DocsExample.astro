@@ -7,51 +7,58 @@ interface Props {
 }
 
 const { codeId, source } = Astro.props
-const preview = source.code.split('\n').slice(0, 4).join('\n')
 ---
 
 <div class="docs-example">
   <div class="docs-example-demo"><slot /></div>
   <div class="docs-example-source" data-pagefind-ignore>
-    <div class="docs-example-peek" aria-hidden="true" inert>
-      <Code code={preview} lang={source.language} showLineNumbers />
+    <button type="button" class="docs-example-toggle m3-state-layer" aria-controls={codeId} aria-expanded="false">
+      <span class="docs-example-view">View code</span>
+      <span class="docs-example-hide">Hide code</span>
+    </button>
+    <div class="docs-example-code" id={codeId} data-example-code>
+      <Code code={source.code} lang={source.language} showLineNumbers />
     </div>
-    <details id={codeId} data-example-code>
-      <summary>
-        <span class="docs-example-toggle m3-state-layer">
-          <span class="docs-example-view">View code</span>
-          <span class="docs-example-hide">Hide code</span>
-        </span>
-      </summary>
-      <div class="docs-example-code">
-        <Code code={source.code} lang={source.language} showLineNumbers />
-      </div>
-    </details>
   </div>
 </div>
 
 <script>
-  function openLinkedCode(hash: string) {
-    const details = document.getElementById(hash.slice(1))
-    if (details instanceof HTMLDetailsElement && details.matches('[data-example-code]')) details.open = true
+  function setExpanded(code: Element, expanded: boolean) {
+    code.previousElementSibling?.setAttribute('aria-expanded', String(expanded))
+    code.setAttribute('aria-hidden', String(!expanded))
+    code.querySelector('pre')?.setAttribute('tabindex', expanded ? '0' : '-1')
   }
 
-  const openCurrentCode = () => openLinkedCode(location.hash)
-  openCurrentCode()
-  document.addEventListener('astro:page-load', openCurrentCode)
-  window.addEventListener('hashchange', openCurrentCode)
+  function openLinkedCode(hash: string) {
+    const code = document.getElementById(hash.slice(1))
+    if (code?.matches('[data-example-code]')) setExpanded(code, true)
+  }
+
+  function initExamples() {
+    for (const code of document.querySelectorAll('[data-example-code]')) {
+      setExpanded(code, code.id === location.hash.slice(1))
+    }
+  }
+
+  initExamples()
+  document.addEventListener('astro:page-load', initExamples)
+  window.addEventListener('hashchange', () => openLinkedCode(location.hash))
   document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return
+    const toggle = event.target.closest('.docs-example-toggle')
+    const code = toggle?.nextElementSibling
+    if (toggle && code) {
+      const expanded = toggle.getAttribute('aria-expanded') !== 'true'
+      setExpanded(code, expanded)
+      if (!expanded && code.id === location.hash.slice(1)) {
+        history.replaceState(history.state, '', location.pathname + location.search)
+      }
+      return
+    }
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    const link = event.target instanceof Element && event.target.closest('a[href^="#"]')
+    const link = event.target.closest('a[href^="#"]')
     if (link instanceof HTMLAnchorElement) openLinkedCode(link.hash)
   })
-  document.addEventListener('toggle', event => {
-    const details = event.target
-    if (!(details instanceof HTMLDetailsElement) || details.open || !details.matches('[data-example-code]')) return
-    if (details.id === location.hash.slice(1)) {
-      history.replaceState(history.state, '', location.pathname + location.search)
-    }
-  }, true)
 </script>
 
 <style>
@@ -73,24 +80,11 @@ const preview = source.code.split('\n').slice(0, 4).join('\n')
     --docs-code-toggle-inset: .75rem;
     --docs-code-fade-size: calc(var(--docs-code-toggle-size) + var(--docs-code-toggle-inset) + .25rem);
     --docs-code-surface: var(--md-sys-color-surface-container-low);
-    --docs-code-close-duration: var(--md-sys-motion-spring-fast-effects-duration);
     position: relative;
     isolation: isolate;
-    min-block-size: var(--docs-code-peek-size);
     border-block-start: 1px solid var(--md-sys-color-outline-variant);
     background: var(--docs-code-surface);
   }
-
-  .docs-example-peek {
-    position: absolute;
-    inset: 0 0 auto;
-    block-size: var(--docs-code-peek-size);
-    overflow: clip;
-    pointer-events: none;
-  }
-
-  .docs-example-source:has(> details[open]) .docs-example-peek { visibility: hidden; }
-  .docs-example-peek :global(.copy) { display: none; }
 
   .docs-example-source::after {
     position: absolute;
@@ -102,22 +96,15 @@ const preview = source.code.split('\n').slice(0, 4).join('\n')
     content: '';
   }
 
-  .docs-example-source summary {
+  .docs-example-toggle {
     position: absolute;
     z-index: 2;
+    overflow-anchor: none;
     inset-inline: 0;
     inset-block-end: var(--docs-code-toggle-inset);
     inline-size: max-content;
     margin-inline: auto;
-    display: block;
-    list-style: none;
     cursor: pointer;
-  }
-
-  .docs-example-source summary::-webkit-details-marker { display: none; }
-  .docs-example-source summary:focus-visible { outline: none; }
-
-  .docs-example-toggle {
     display: inline-grid;
     min-block-size: var(--docs-code-toggle-size);
     place-items: center;
@@ -130,18 +117,41 @@ const preview = source.code.split('\n').slice(0, 4).join('\n')
     font-weight: 500;
   }
 
-  summary:focus-visible .docs-example-toggle {
+  .docs-example-toggle:focus-visible {
     outline: 2px solid var(--md-sys-color-primary);
     outline-offset: 2px;
   }
 
   .docs-example-toggle > span { grid-area: 1 / 1; }
-  details[open] .docs-example-view, details:not([open]) .docs-example-hide { visibility: hidden; }
+  [aria-expanded="true"] .docs-example-view,
+  [aria-expanded="false"] .docs-example-hide { visibility: hidden; }
 
-  .docs-example-code { min-block-size: 0; min-inline-size: 0; overflow: hidden; }
+  .docs-example-code {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    padding-block-end: var(--docs-code-peek-size);
+    overflow: clip;
+  }
+
+  .docs-example-code > :global(.expressive-code) {
+    min-block-size: 0;
+    min-inline-size: 0;
+    margin-block-end: calc(-1 * var(--docs-code-peek-size));
+  }
+
+  @media (scripting: enabled) {
+    [aria-expanded="false"] + .docs-example-code { grid-template-rows: minmax(0, 0fr); }
+    [aria-expanded="false"] + .docs-example-code :global(pre) { overflow: hidden; }
+    [aria-expanded="false"] + .docs-example-code :global(.copy) { visibility: hidden; }
+  }
+
+  @media (scripting: none) {
+    .docs-example-toggle { display: none; }
+  }
 
   .docs-example-source :global(.expressive-code .frame pre) {
     max-block-size: min(30rem, 55dvh);
+    scrollbar-gutter: stable;
     border: 0;
     border-radius: 0;
     background: transparent;
@@ -158,25 +168,12 @@ const preview = source.code.split('\n').slice(0, 4).join('\n')
   .docs-example-code :global(.expressive-code pre::-webkit-scrollbar:horizontal) { height: 0; }
 
   @media (prefers-reduced-motion: no-preference) {
-    @supports selector(::details-content) {
-      .docs-example-source:has(> details:not([open])) .docs-example-peek {
-        transition: visibility 0s var(--docs-code-close-duration);
-      }
+    .docs-example-code {
+      transition: grid-template-rows var(--md-sys-motion-spring-slow-effects-duration) cubic-bezier(.35, 0, .2, 1);
+    }
 
-      .docs-example-source details::details-content {
-        display: grid;
-        grid-template-rows: minmax(var(--docs-code-peek-size), 0fr);
-        overflow: clip;
-        transition:
-          grid-template-rows var(--docs-code-close-duration) var(--md-sys-motion-spring-fast-effects),
-          content-visibility var(--docs-code-close-duration) allow-discrete;
-      }
-
-      .docs-example-source details[open]::details-content {
-        grid-template-rows: minmax(var(--docs-code-peek-size), 1fr);
-        transition-duration: var(--md-sys-motion-spring-default-effects-duration);
-        transition-timing-function: var(--md-sys-motion-spring-default-effects);
-      }
+    [aria-expanded="true"] + .docs-example-code {
+      transition-duration: var(--md-sys-motion-spring-fast-spatial-duration);
     }
   }
 </style>
