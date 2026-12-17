@@ -114,16 +114,19 @@ const production = import.meta.env.PROD
       document.querySelector('.astro-route-announcer')?.remove()
 
       breadcrumbs.replaceChildren(...nextBreadcrumbs.childNodes)
-      const updatedElements = '.docs-navigation a, .docs-nav-group'
-      const nextElements = event.newDocument.querySelectorAll(updatedElements)
-      for (const [index, element] of Array.from(document.querySelectorAll(updatedElements)).entries()) {
-        const nextElement = nextElements[index]
+      const nextLinks = event.newDocument.querySelectorAll('.docs-navigation a')
+      for (const [index, element] of Array.from(document.querySelectorAll('.docs-navigation a')).entries()) {
+        const nextElement = nextLinks[index]
         if (!nextElement) continue
-        for (const attribute of ['href', 'aria-current', 'data-variant', 'open']) {
+        for (const attribute of ['href', 'aria-current', 'data-variant']) {
           const value = nextElement.getAttribute(attribute)
           if (value === null) element.removeAttribute(attribute)
           else element.setAttribute(attribute, value)
         }
+      }
+      const nextGroups = event.newDocument.querySelectorAll('.docs-nav-group')
+      for (const [index, element] of Array.from(document.querySelectorAll('.docs-nav-group')).entries()) {
+        if (nextGroups[index]?.hasAttribute('open')) element.setAttribute('open', '')
       }
       for (const attribute of ['data-pagefind-body', 'data-pagefind-ignore', 'data-pagefind-filter']) {
         const value = nextContent.getAttribute(attribute)
