@@ -1,0 +1,38 @@
+---
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+---
+
+<div class:list={['docs-gallery', className]}>
+  <div class="docs-gallery-grid">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .docs-gallery {
+    container-type: inline-size;
+    min-inline-size: 0;
+  }
+
+  .docs-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  @container (width < 45rem) {
+    .docs-gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (width < 29rem) {
+    .docs-gallery-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

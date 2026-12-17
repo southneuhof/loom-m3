@@ -1,6 +1,8 @@
 ---
 import Button from '@southneuhof/loom-m3-astro/Button.astro'
 import ComponentHeroMedia from './ComponentHeroMedia.astro'
+import DocsGallery from '@southneuhof/loom-m3-docs-kit/DocsGallery.astro'
+import DocsGalleryCard from '@southneuhof/loom-m3-docs-kit/DocsGalleryCard.astro'
 import DocsHero from '@southneuhof/loom-m3-docs-kit/DocsHero.astro'
 import DocsToc from '@southneuhof/loom-m3-docs-kit/DocsToc.astro'
 import DocsLayout from '../layouts/DocsLayout.astro'
@@ -39,27 +41,20 @@ const headings = componentGroups.map(({ id, title }) => ({ slug: id, text: title
         {componentGroups.map(({ id, title, components }) => (
           <section class="catalog-section" id={id} aria-labelledby={`${id}-title`}>
             <h2 id={`${id}-title`}>{title}</h2>
-            <div class="catalog-grid">
+            <DocsGallery>
               {components.map(component => (
-                <a
+                <DocsGalleryCard
                   href={path(`/components/${component.name}/`)}
+                  cardId={component.name}
+                  titleId={`catalog-${component.name}`}
+                  title={component.title}
+                  description={component.description}
                   data-docs-component-card={component.name}
-                  aria-labelledby={`catalog-${component.name}`}
-                  class="catalog-link m3-state-layer m3-focus-ring"
                 >
-                  <div class="catalog-example" aria-hidden="true" inert>
-                    <ComponentHeroMedia name={component.name} compact />
-                  </div>
-                  <div class="catalog-card-body">
-                    <div class="catalog-card-title">
-                      <h3 id={`catalog-${component.name}`}>{component.title}</h3>
-                      <span class="catalog-arrow" aria-hidden="true">→</span>
-                    </div>
-                    <p>{component.description}</p>
-                  </div>
-                </a>
+                  <ComponentHeroMedia name={component.name} compact />
+                </DocsGalleryCard>
               ))}
-            </div>
+            </DocsGallery>
           </section>
         ))}
       </article>
@@ -108,79 +103,9 @@ const headings = componentGroups.map(({ id, title }) => ({ slug: id, text: title
     line-height: 1.1;
   }
 
-  .catalog-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .catalog-link {
-    display: flex;
-    flex-direction: column;
-    min-inline-size: 0;
-    overflow: clip;
-    border-radius: 1.5rem;
-    background: var(--md-sys-color-surface-container);
-    text-decoration: none;
-  }
-
-  .catalog-card-body {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    min-block-size: 124px;
-    padding: clamp(18px, 2vw, 28px);
-  }
-
-  .catalog-card-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-  }
-
-  .catalog-card-title h3 {
-    margin: 0;
-    color: var(--md-sys-color-on-surface);
-    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
-    font-weight: 550;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-  }
-
   .catalog-arrow {
     flex-shrink: 0;
     font-size: 1.18em;
     line-height: 0.8;
-  }
-
-  .catalog-card-title .catalog-arrow {
-    color: var(--md-sys-color-primary);
-  }
-
-  .catalog-card-body p {
-    margin: 0;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: 0.94rem;
-    line-height: 1.45;
-  }
-
-  .catalog-example {
-    display: grid;
-    aspect-ratio: 384 / 200;
-    overflow: clip;
-    border-radius: inherit;
-  }
-
-  @container (width < 45rem) {
-    .catalog-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @container (width < 29rem) {
-    .catalog-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>

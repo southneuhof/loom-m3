@@ -5,7 +5,7 @@ type CatalogVisit = {
   height: number
 }
 
-const cardSelector = 'a[data-docs-component-card]'
+const cardSelector = 'a[data-docs-gallery-card], a[data-docs-component-card]'
 
 function isVisibleWithin(element: HTMLElement, frame: DOMRect) {
   const bounds = element.getBoundingClientRect()
@@ -35,7 +35,7 @@ export function setupPageMotion(content: HTMLElement, scrollPositions: ReadonlyM
 
       const frame = content.getBoundingClientRect()
       const source = event.sourceElement?.closest<HTMLAnchorElement>(cardSelector)
-      const component = source?.dataset.docsComponentCard
+      const component = source?.dataset.docsGalleryCard ?? source?.dataset.docsComponentCard
       let outgoing: HTMLElement | undefined | null
       let incoming: HTMLElement | undefined | null
 
@@ -54,8 +54,9 @@ export function setupPageMotion(content: HTMLElement, scrollPositions: ReadonlyM
             && visit.width === frame.width && visit.height === frame.height
             && visit.scrollTop === scrollPositions.get(event.to.href) && isVisibleWithin(hero, frame)) {
           outgoing = hero
+          const escaped = CSS.escape(visit.component)
           incoming = event.newDocument.querySelector<HTMLElement>(
-            `${cardSelector}[data-docs-component-card="${CSS.escape(visit.component)}"]`,
+            `a[data-docs-gallery-card="${escaped}"], a[data-docs-component-card="${escaped}"]`,
           )
         }
       }
