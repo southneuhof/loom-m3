@@ -1,15 +1,35 @@
 {
   "name": "@southneuhof/loom-m3-docs-kit",
   "version": "0.1.4",
-  "private": true,
+  "private": false,
   "type": "module",
   "license": "Apache-2.0",
-  "files": ["assets", "components", "styles", "integrations.mjs", "integrations.d.mts", "navigation.ts", "page-motion.ts"],
+  "description": "Shared Material 3 Expressive Astro documentation shell, navigation, search, motion, and article components.",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "assets",
+    "components",
+    "styles",
+    "integrations.mjs",
+    "integrations.d.mts",
+    "navigation.ts",
+    "page-motion.ts"
+  ],
   "exports": {
     "./*.astro": "./components/*.astro",
     "./theme.css": "./styles/theme.css",
     "./integrations": "./integrations.mjs",
     "./navigation": "./navigation.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/southneuhof/loom-m3.git",
+    "directory": "packages/loom-m3-docs-kit"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   },
   "dependencies": {
     "@expressive-code/plugin-line-numbers": "0.42.0",

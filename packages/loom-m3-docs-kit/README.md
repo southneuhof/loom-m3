@@ -1,6 +1,6 @@
 # Loom M3 docs kit
 
-Use this private Astro package to build the Loom M3 and Carta docs. Edit the shared layout, navigation, search, motion, typography, and article components here.
+Use this shared Astro package (`@southneuhof/loom-m3-docs-kit`) to build the Loom M3 and Carta docs. Edit the shared layout, navigation, search, motion, typography, and article components here.
 
 ## Connect a site
 
@@ -12,6 +12,6 @@ Use this private Astro package to build the Loom M3 and Carta docs. Edit the sha
 
 See [the Loom M3 layout](../../apps/loom-m3-docs/src/layouts/DocsLayout.astro) for the framework selector and search scopes.
 
-## Update Carta
+## Publish and update Carta
 
-Run `pnpm build` in the Loom M3 workspace and check the docs. Increase the kit version before you replace a previous archive. Run `pnpm pack --pack-destination <carta>/apps/carta-site/vendor` in this directory. In Carta, update the file dependency and run `pnpm install`. Remove the previous archive. Build and check both sites before deployment.
+Bump `version` in `packages/loom-m3-docs-kit/package.json` and push to `main`. The `Publish Loom M3` GitHub Actions workflow automatically packs and publishes the new version to npm. Then run `pnpm up @southneuhof/loom-m3-docs-kit` in `carta-site`.

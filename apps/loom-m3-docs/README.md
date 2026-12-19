@@ -1,6 +1,6 @@
 # Loom M3 docs
 
-Use the private [docs kit](../../packages/loom-m3-docs-kit/) for the shared shell, search, article layout, and motion. Keep the framework selector, routes, and component catalog in this app.
+Use the shared [docs kit](../../packages/loom-m3-docs-kit/) for the shared shell, search, article layout, and motion. Keep the framework selector, routes, and component catalog in this app.
 
 From the workspace root, run the docs server.
 

@@ -1,6 +1,16 @@
 name: Publish Loom M3
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/loom-m3-core/**'
+      - 'packages/loom-m3-web/**'
+      - 'packages/loom-m3-vue/**'
+      - 'packages/loom-m3-react/**'
+      - 'packages/loom-m3-astro/**'
+      - 'packages/loom-m3-docs-kit/**'
   workflow_dispatch:
 
 permissions:
@@ -13,33 +23,52 @@ concurrency:
 
 jobs:
   publish:
+    name: Pack and publish packages
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 24
+          registry-url: https://registry.npmjs.org
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and check packages
+        run: |
+          pnpm --filter './packages/*' build
+          pnpm --filter @southneuhof/loom-m3-docs-kit run type-check
+
       - name: Pack and publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -eu
           archives=$(mktemp -d)
-          for package in core web vue react astro; do
+          packages="core web vue react astro docs-kit"
+          for package in $packages; do
             pnpm --dir "packages/loom-m3-$package" pack --out "$archives/$package.tgz"
           done
           registry=https://registry.npmjs.org
-          for package in core web vue react astro; do
+          for package in $packages; do
             name="@southneuhof/loom-m3-$package"
             version=$(node -p "require('./packages/loom-m3-$package/package.json').version")
             if npm view "$name@$version" version --registry "$registry" >/dev/null 2>&1 ||
                npm dist-tag ls "$name" --registry "$registry" 2>/dev/null | grep -Fxq "latest: $version"; then
               echo "$name@$version is already on npm."
             else
-              npm publish "$archives/$package.tgz" --access public --registry "$registry"
+              echo "Publishing $name@$version..."
+              npm publish "$archives/$package.tgz" --access public --provenance --registry "$registry"
             fi
           done
