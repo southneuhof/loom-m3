@@ -1,5 +1,4 @@
 ---
-import Button from '@southneuhof/loom-m3-astro/Button.astro'
 import ComponentHeroMedia from './ComponentHeroMedia.astro'
 import DocsGallery from '@southneuhof/loom-m3-docs-kit/DocsGallery.astro'
 import DocsGalleryCard from '@southneuhof/loom-m3-docs-kit/DocsGalleryCard.astro'
@@ -23,7 +22,6 @@ const headings = componentGroups.map(({ id, title }) => ({ slug: id, text: title
 <DocsLayout title="Components" description={description}>
   <div class="catalog">
     <DocsHero id="catalog-title" title="Components" description={description}>
-      <Button as="a" href={path("/installation/")} variant="tonal">Installation <span slot="trailing" class="catalog-arrow" aria-hidden="true">→</span></Button>
       <div slot="media" class="catalog-art">
         <svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
           <path fill="#ff6900" d="M0 0H400V320H0Z" />
@@ -101,11 +99,5 @@ const headings = componentGroups.map(({ id, title }) => ({ slug: id, text: title
     font-weight: 475;
     letter-spacing: -0.025em;
     line-height: 1.1;
-  }
-
-  .catalog-arrow {
-    flex-shrink: 0;
-    font-size: 1.18em;
-    line-height: 0.8;
   }
 </style>
