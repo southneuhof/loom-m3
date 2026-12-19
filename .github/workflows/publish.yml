@@ -38,9 +38,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
+
+      - name: Ensure npm supports Trusted Publishing
+        run: npm install --global npm@latest
 
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
@@ -51,8 +53,6 @@ jobs:
           pnpm --filter @southneuhof/loom-m3-docs-kit run type-check
 
       - name: Pack and publish to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           set -eu
           archives=$(mktemp -d)
