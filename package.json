@@ -10,11 +10,15 @@
     "dev:m3": "pnpm --filter @southneuhof/loom-m3-workbench dev",
     "dev:m3:react": "pnpm --filter @southneuhof/loom-m3-react-workbench dev",
     "build": "pnpm --filter '@southneuhof/loom-m3-docs...' build",
+    "deploy": "wrangler deploy",
     "type-check": "pnpm -r type-check",
     "check:loom-m3-pack": "node scripts/check-loom-m3-pack.mjs",
     "check:loom-m3-parity": "node scripts/check-loom-m3-parity.mjs",
     "check:loom-m3-cross-parity": "node scripts/check-loom-m3-cross-parity.mjs",
     "check:loom-m3-react-parity": "pnpm --filter @southneuhof/loom-m3-react-workbench test:parity"
   },
-  "repository": "https://github.com/southneuhof/loom-m3"
+  "repository": "https://github.com/southneuhof/loom-m3",
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
 }
