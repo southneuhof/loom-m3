@@ -17,11 +17,12 @@ const path = Astro.url.pathname.replace(/\/?$/, '/')
       <span>{item.title}</span>
     </Button>
   ) : (
-    <details class="docs-nav-group" open={item.links.some(link => path === link.href)}>
+    <details class="docs-nav-group" data-has-icon={item.icon ? '' : undefined} open={item.links.some(link => path === link.href)}>
       <summary class="m3-focus-ring">
         <Button as="span" variant="text" class="docs-nav-link">
-          <span>{item.title}</span>
-          <svg slot="trailing" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          {item.icon && <svg slot="leading" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={item.icon} /></svg>}
+          <span class="docs-nav-title">{item.title}</span>
+          <svg slot="trailing" class="docs-nav-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </Button>
       </summary>
       <ul>

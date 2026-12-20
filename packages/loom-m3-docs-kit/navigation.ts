@@ -6,6 +6,7 @@ export interface DocsLink {
 
 export interface DocsGroup {
   title: string
+  icon?: string
   links: readonly DocsLink[]
 }
 
