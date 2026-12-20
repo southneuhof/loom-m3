@@ -12,11 +12,11 @@ export default function SnackbarDemo() {
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="tonal" onClick={() => setNotice('saved')}>
-          Save changes
-        </Button>
         <Button variant="outlined" onClick={() => setNotice('archived')}>
           Archive draft
+        </Button>
+        <Button variant="tonal" onClick={() => setNotice('saved')}>
+          Save changes
         </Button>
       </div>
       <div className="min-h-16">

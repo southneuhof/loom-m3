@@ -20,8 +20,8 @@ function showNotice(next: keyof typeof notices) {
 <template>
   <div class="grid gap-5">
     <div class="flex flex-wrap items-center gap-3">
-      <Button variant="tonal" @click="showNotice('saved')">Save changes</Button>
       <Button variant="outlined" @click="showNotice('archived')">Archive draft</Button>
+      <Button variant="tonal" @click="showNotice('saved')">Save changes</Button>
     </div>
     <div class="min-h-16">
       <Snackbar
