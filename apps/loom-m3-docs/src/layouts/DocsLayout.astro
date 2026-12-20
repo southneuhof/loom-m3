@@ -18,6 +18,7 @@ const navigation = [
   ...docsLinks.map(link => docsLink(path, link)),
   ...componentGroups.map(group => ({
     title: group.title,
+    icon: group.icon,
     links: group.components.map(({ title, name }) => docsLink(path, { title, href: `/components/${name}/` })),
   })),
 ]
