@@ -1,20 +1,86 @@
-<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
-  <loom-text-field label="Project name" supporting-text="Appears on the project page." max-length="32" show-counter></loom-text-field>
+<div id="text-field-example" style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+  <loom-text-field label="Project name" supporting-text="Appears on the project page." max-length="32" show-counter>
+    <loom-icon-button slot="trailing" size="xs" aria-label="Clear project name" hidden>
+      <svg width="24" height="24" style="width: 24px; height: 24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </loom-icon-button>
+  </loom-text-field>
   <loom-text-field variant="outlined" label="Email address" type="email" autocomplete="email">
     <svg slot="leading" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <path d="M3 5h18v14H3zm0 2 9 6 9-6" />
     </svg>
-    <svg slot="trailing" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm0-9v5m0-8v1" />
-    </svg>
+    <loom-tooltip slot="trailing" delay-duration="300">
+      <loom-tooltip-trigger>
+        <loom-icon-button size="xs" aria-label="Email address information">
+          <svg width="24" height="24" style="width: 24px; height: 24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 11v5m0-8v1" />
+          </svg>
+        </loom-icon-button>
+      </loom-tooltip-trigger>
+      <loom-tooltip-content>Show email help</loom-tooltip-content>
+    </loom-tooltip>
   </loom-text-field>
   <loom-text-field label="Budget" prefix="$" suffix="USD" placeholder="0.00"></loom-text-field>
-  <loom-text-field label="Workspace URL" value="workspace" error error-text="Enter a valid URL."></loom-text-field>
+  <loom-text-field label="Workspace URL" value="workspace" error error-text="Enter a valid URL.">
+    <svg slot="trailing" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 7v6m0 2v2" />
+    </svg>
+  </loom-text-field>
   <loom-text-field variant="filled" label="Workspace ID" value="WS-207" disabled></loom-text-field>
 </div>
 
 <script>
   import { defineTextField } from '@southneuhof/loom-m3-web/text-field'
+  import { defineIconButton } from '@southneuhof/loom-m3-web/icon-button'
+  import { defineTooltip } from '@southneuhof/loom-m3-web/tooltip'
+  import { mountDemo } from '../../lib/mount-web-demo'
 
   defineTextField()
+  defineIconButton()
+  defineTooltip()
+
+  mountDemo('#text-field-example', demo => {
+    const [project, email] = demo.querySelectorAll('loom-text-field')
+    const clear = project?.querySelector('loom-icon-button')
+    const clearButton = clear?.querySelector('button')
+    const clearSlot = clear?.closest('[data-slot="text-field-trailing"]')
+    const help = email?.querySelector('button')
+    const helpTooltip = email?.querySelector('[data-slot="tooltip-body"]')
+    if (!project || !email || !clear || !clearButton || !clearSlot || !help || !helpTooltip) return
+
+    clearButton.style.marginInline = '-4px'
+    help.style.marginInline = '-4px'
+
+    const updateClear = () => {
+      clear.hidden = !project.value
+      clearSlot.toggleAttribute('hidden', clear.hidden)
+    }
+
+    project.addEventListener('valuechange', updateClear)
+    clearButton.addEventListener('mousedown', event => {
+      if (event.button === 0) event.preventDefault()
+    })
+    clear.addEventListener('click', event => {
+      project.value = ''
+      const options = { preventScroll: true, focusVisible: false }
+      project.focus(event.isTrusted && event.detail > 0 ? options : undefined)
+      updateClear()
+    })
+    updateClear()
+
+    const showHelp = (open = false) => {
+      email.supportingText = open ? 'Project updates go to this address.' : undefined
+      help.setAttribute('aria-expanded', String(open))
+      helpTooltip.textContent = open ? 'Hide email help' : 'Show email help'
+    }
+
+    help.addEventListener('click', () => showHelp(help.getAttribute('aria-expanded') !== 'true'))
+    email.addEventListener('keydown', event => {
+      if (event.key === 'Escape') showHelp(false)
+    }, true)
+    showHelp(false)
+  })
 </script>

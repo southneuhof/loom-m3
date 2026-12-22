@@ -140,8 +140,8 @@ export const componentDetailCopy: Partial<Record<string, { description: string; 
     exampleTitle: 'Primary and secondary tabs',
   },
   'text-field': {
-    description: 'Accept one line of text with a floating label, optional supporting text or controls, and a filled container by default. Use an outlined field when sharper contrast is needed.',
-    exampleTitle: 'Field variants, counters, and error states',
+    description: 'Text fields accept one line of text and use a filled container by default. The envelope identifies the email field. Select the info button to show help, or type a project name to reveal the clear button.',
+    exampleTitle: 'Clear a value or show field help',
   },
   textarea: {
     description: 'Accept multiline text in a filled or outlined container and let the field grow as users add lines.',

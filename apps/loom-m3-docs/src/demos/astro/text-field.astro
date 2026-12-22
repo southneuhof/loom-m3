@@ -1,18 +1,93 @@
 ---
-import { TextField } from '@southneuhof/loom-m3-astro'
+import { IconButton, TextField, Tooltip, TooltipContent, TooltipTrigger } from '@southneuhof/loom-m3-astro'
 ---
 
-<div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
-  <TextField label="Project name" supportingText="Appears on the project page." maxLength={32} showCounter />
-  <TextField variant="outlined" label="Email address" type="email" autocomplete="email">
+<div id="text-field-example" style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); align-items: start">
+  <TextField id="project-name" label="Project name" supportingText="Appears on the project page." maxLength={32} showCounter>
+    <IconButton slot="trailing" size="xs" aria-label="Clear project name" data-project-clear hidden style="margin-inline: -4px">
+      <svg width="24" height="24" style="width: 24px; height: 24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </svg>
+    </IconButton>
+  </TextField>
+  <TextField id="email-address" variant="outlined" label="Email address" type="email" autocomplete="email"
+    supportingText="Project updates go to this address.">
     <svg slot="leading" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
       <path d="M3 5h18v14H3zm0 2 9 6 9-6" />
     </svg>
-    <svg slot="trailing" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-      <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm0-9v5m0-8v1" />
-    </svg>
+    <Tooltip slot="trailing" delay={300}>
+      <TooltipTrigger>
+        <IconButton size="xs" aria-label="Email address information" aria-expanded="false" data-email-help
+          aria-controls="email-address-supporting" style="margin-inline: -4px">
+          <svg width="24" height="24" style="width: 24px; height: 24px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 11v5m0-8v1" />
+          </svg>
+        </IconButton>
+      </TooltipTrigger>
+      <TooltipContent>Show email help</TooltipContent>
+    </Tooltip>
   </TextField>
   <TextField label="Budget" prefix="$" suffix="USD" placeholder="0.00" />
-  <TextField label="Workspace URL" value="workspace" error errorText="Enter a valid URL." />
+  <TextField label="Workspace URL" value="workspace" error errorText="Enter a valid URL.">
+    <svg slot="trailing" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 7v6m0 2v2" />
+    </svg>
+  </TextField>
   <TextField variant="filled" label="Workspace ID" value="WS-207" disabled />
 </div>
+
+<style is:global>
+  #text-field-example [data-slot="text-field-trailing"]:has([data-project-clear][hidden]),
+  #text-field-example [data-slot="text-field"]:has([data-email-help][aria-expanded="false"]) [data-slot="text-field-supporting-row"] {
+    display: none;
+  }
+</style>
+
+<script>
+  const bound = new WeakSet<HTMLElement>()
+
+  function init() {
+    const demo = document.getElementById('text-field-example')
+    if (!demo || bound.has(demo)) return
+    bound.add(demo)
+
+    const project = demo.querySelector<HTMLInputElement>('#project-name')
+    const clear = demo.querySelector<HTMLButtonElement>('[data-project-clear]')
+    const email = demo.querySelector<HTMLInputElement>('#email-address')
+    const help = demo.querySelector<HTMLButtonElement>('[data-email-help]')
+    const emailField = email?.closest('[data-slot="text-field"]')
+    const helpTooltip = emailField?.querySelector('[data-slot="tooltip-body"]')
+    if (!project || !clear || !email || !help || !emailField || !helpTooltip) return
+
+    const updateClear = () => { clear.hidden = !project.value }
+    project.addEventListener('input', updateClear)
+    clear.addEventListener('mousedown', event => {
+      if (event.button === 0) event.preventDefault()
+    })
+    clear.addEventListener('click', event => {
+      project.value = ''
+      const options = { preventScroll: true, focusVisible: false }
+      project.focus(event.isTrusted && event.detail > 0 ? options : undefined)
+      project.dispatchEvent(new InputEvent('input', { bubbles: true }))
+    })
+    updateClear()
+
+    const showHelp = (open = false) => {
+      help.setAttribute('aria-expanded', String(open))
+      helpTooltip.textContent = open ? 'Hide email help' : 'Show email help'
+      if (open) email.setAttribute('aria-describedby', 'email-address-supporting')
+      else email.removeAttribute('aria-describedby')
+    }
+
+    help.addEventListener('click', () => showHelp(help.getAttribute('aria-expanded') !== 'true'))
+    emailField.addEventListener('keydown', event => {
+      if (event instanceof KeyboardEvent && event.key === 'Escape') showHelp(false)
+    }, true)
+    showHelp(false)
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
+</script>
