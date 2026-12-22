@@ -30,7 +30,7 @@ import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 defineOptions({ inheritAttrs: false })
 
-const props = withDefaults(defineProps<TextareaProps>(), { variant: 'outlined', rows: 3 })
+const props = withDefaults(defineProps<TextareaProps>(), { variant: 'filled', rows: 3 })
 const modelValue = defineModel<string>({ default: '' })
 const input = useTemplateRef<HTMLTextAreaElement>('input')
 const attrs = useAttrs()
@@ -62,14 +62,11 @@ watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cle
     :data-disabled="disabled || undefined"
     :data-invalid="field.invalid || undefined"
     :data-focused="focused || undefined"
-    :data-floated="field.floated || undefined"
+    :data-floated="field.floated || field.invalid || undefined"
     :class="cn(props.class)"
   >
     <div data-slot="textarea-container">
-      <fieldset v-if="variant === 'outlined'" data-slot="textarea-outline" aria-hidden="true">
-        <legend v-if="label" data-slot="textarea-notch">{{ label }}</legend>
-      </fieldset>
-      <span v-else data-slot="textarea-indicator" aria-hidden="true" />
+      <fieldset v-if="variant === 'outlined'" data-slot="textarea-outline" aria-hidden="true" />
       <label
         v-if="label"
         :for="inputId"
@@ -100,7 +97,7 @@ watch([input, modelValue, () => props.autoResize, () => props.rows], (_, __, cle
       </span>
     </div>
     <div v-if="field.supporting || (showCounter && maxLength !== undefined)" data-slot="textarea-supporting-row">
-      <span v-if="field.supporting" :id="supportingId" data-slot="textarea-supporting">{{ field.supporting }}</span>
+      <span v-if="field.supporting" :id="supportingId" :role="errorText ? 'alert' : undefined" data-slot="textarea-supporting">{{ field.supporting }}</span>
       <span v-if="showCounter && maxLength !== undefined" data-slot="textarea-counter">
         {{ formatFieldCounter(modelValue.length, maxLength, '/') }}
       </span>

@@ -29,7 +29,20 @@
     --m3-field-outline-width: 1px;
     --m3-field-indicator-scale: 1;
 
-    &:where(
+    &:where([data-slot="text-field"], [data-slot="textarea"]) {
+      --m3-field-outline: var(--md-sys-color-outline-variant);
+      --m3-field-container-color: var(--md-sys-color-surface-container);
+      --m3-field-hover-opacity: 8%;
+      --m3-field-icon-color: var(--md-sys-color-on-surface-variant);
+      --m3-field-trailing-color: var(--m3-field-icon-color);
+      --m3-field-caret: var(--md-sys-color-primary);
+
+      &:where([data-variant="outlined"]) {
+        --m3-field-container-color: transparent;
+      }
+    }
+
+    &:where(:not([data-slot="text-field"], [data-slot="textarea"])):where(
       :focus-within,
       [data-focused]:not([data-focused="false"]),
       [data-slot="select-field"]:has([data-slot="select-trigger"][aria-expanded="true"])
@@ -49,6 +62,15 @@
       --m3-field-support: var(--md-sys-color-error);
       --m3-field-outline: var(--md-sys-color-error);
       --m3-field-indicator: var(--md-sys-color-error);
+
+      &:where([data-slot="text-field"], [data-slot="textarea"]) {
+        --m3-field-trailing-color: var(--md-sys-color-error);
+        --m3-field-caret: var(--md-sys-color-error);
+
+        &:where(:not([data-variant="outlined"])) {
+          --m3-field-container-color: var(--md-sys-color-error-container);
+        }
+      }
     }
 
     &:where(
@@ -62,6 +84,16 @@
       --m3-field-indicator: var(--m3-field-outline);
       --m3-field-outline-width: 1px;
       --m3-field-indicator-scale: 1;
+
+      &:where([data-slot="text-field"], [data-slot="textarea"]) {
+        --m3-field-icon-color: var(--m3-field-color);
+        --m3-field-trailing-color: var(--m3-field-color);
+        --m3-field-hover-opacity: 0%;
+
+        &:where(:not([data-variant="outlined"])) {
+          --m3-field-container-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+        }
+      }
     }
   }
 
@@ -95,10 +127,9 @@
     }
 
     &:where(
-      [data-variant="filled"],
-      :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="select-field"], [data-slot="search-bar"])[data-variant="filled"] > *,
+      [data-variant="filled"]:not([data-slot="text-field"], [data-slot="textarea"]),
+      :is([data-slot="select-field"], [data-slot="search-bar"])[data-variant="filled"] > *,
       :has(> :is(
-        [data-slot="text-field-indicator"], [data-slot="textarea-indicator"],
         [data-slot="select-indicator"], [data-slot="combobox-indicator"], [data-slot="search-bar-indicator"]
       ))
     ) {
@@ -107,16 +138,12 @@
       --m3-field-floated-top: 8px;
       --m3-field-floated-translate: none;
 
-      &:where(:has(> [data-slot="textarea-label"])) {
-        padding-top: 24px;
-      }
-
       &:where(:has(> :is(
-        [data-slot="text-field-label"], [data-slot="select-label-field"],
+        [data-slot="select-label-field"],
         [data-slot="combobox-label-field"], [data-slot="search-bar-label"]
       ))) {
         :where(
-          & > :is([data-slot="text-field-content"], [data-slot="search-bar-input"]),
+          & > [data-slot="search-bar-input"],
           & :is([data-slot="select-trigger"], [data-slot="combobox-input"])
         ) {
           padding-top: 16px;
@@ -133,7 +160,7 @@
     }
 
     &:where(:has(> :is(
-      [data-slot="text-field-leading"], [data-slot="select-leading"],
+      [data-slot="select-leading"],
       [data-slot="combobox-leading"], [data-slot="search-bar-leading"]
     ))) {
       --m3-field-label-start: 48px;
@@ -141,7 +168,7 @@
     }
 
     &:where(:has(> :is(
-      [data-slot="text-field-trailing"], [data-slot="select-trailing"],
+      [data-slot="select-trailing"],
       [data-slot="combobox-trailing"], [data-slot="search-bar-trailing"]
     ))) {
       --m3-field-label-padding-end: 32px;
@@ -153,6 +180,9 @@
       :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="select-field"], [data-slot="search-bar"]):is(
         [data-floated]:not([data-floated="false"]), [data-filled]:not([data-filled="false"])
       ) > *,
+      :is([data-slot="text-field"], [data-slot="textarea"]):is([data-invalid]:not([data-invalid="false"]), [aria-invalid="true"]),
+      :is([data-slot="text-field"], [data-slot="textarea"]):is([data-invalid]:not([data-invalid="false"]), [aria-invalid="true"]) > *,
+      :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="text-field-container"], [data-slot="textarea-container"]):has(:is(input, textarea)[aria-invalid="true"]),
       :has(:is(input, textarea)[placeholder]:not(:placeholder-shown)),
       :has(:is(input, textarea, [data-slot="select-trigger"]):is([data-filled]:not([data-filled="false"]), [data-floated]:not([data-floated="false"]))),
       :is([data-slot="select-trigger-container"], [data-slot="select-field"]):has(
@@ -219,7 +249,7 @@
   }
 
   :where(
-    [data-slot="text-field-indicator"], [data-slot="textarea-indicator"], [data-slot="select-indicator"],
+    [data-slot="select-indicator"],
     [data-slot="combobox-indicator"], [data-slot="search-bar-indicator"]
   ) {
     pointer-events: none;
@@ -379,6 +409,102 @@
   ) {
     margin-inline-start: auto;
     font-variant-numeric: tabular-nums;
+  }
+
+  :where(
+    [data-slot="text-field-container"], [data-slot="textarea-container"],
+    [data-slot="text-field"]:not(:has(> [data-slot="text-field-container"])),
+    [data-slot="textarea"]:not(:has(> [data-slot="textarea-container"]))
+  ) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0;
+    border-radius: var(--md-sys-shape-corner-large);
+    background-color: var(--m3-field-container-color, var(--md-sys-color-surface-container));
+    --m3-field-floated-top: 8px;
+    --m3-field-floated-translate: none;
+
+    &:where(:hover:not(:focus-within)) {
+      background-color: color-mix(in srgb, var(--m3-field-container-color), var(--md-sys-color-on-surface) var(--m3-field-hover-opacity));
+    }
+
+    &:where(:has(:is(input, textarea):focus-visible)) {
+      outline: 3px solid var(--md-sys-color-secondary);
+      outline-offset: 2px;
+    }
+
+    &:where(:has(> [data-slot="textarea-label"])) {
+      padding-block: 24px 8px;
+    }
+
+    &:where(:has(> [data-slot="text-field-label"])) {
+      & > :where([data-slot="text-field-content"]) {
+        padding-block-start: 16px;
+      }
+
+      & > :where([data-slot="text-field-input"]) {
+        margin-block-start: 16px;
+      }
+    }
+
+    & > :where([data-slot="text-field-content"], [data-slot="text-field-input"], [data-slot="textarea-input"]) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    & > :where([data-slot="text-field-leading"], [data-slot="textarea-leading"]) {
+      grid-column: 1;
+      grid-row: 1;
+      margin-inline-end: 16px;
+    }
+
+    & > :where([data-slot="text-field-trailing"], [data-slot="textarea-trailing"]) {
+      grid-column: 3;
+      grid-row: 1;
+      margin-inline-start: 16px;
+    }
+
+    & > :where([data-slot="text-field-label"], [data-slot="textarea-label"]) {
+      grid-column: 2;
+      inset-inline-start: 0;
+      max-width: 100%;
+      padding-inline-end: 0;
+      pointer-events: auto;
+      cursor: text;
+    }
+
+    & > :where([hidden]) {
+      display: none;
+    }
+  }
+
+  :where([data-slot="text-field-outline"], [data-slot="textarea-outline"]) {
+    border-radius: var(--md-sys-shape-corner-large);
+
+    & > :where(legend) {
+      display: none;
+    }
+  }
+
+  :where([data-slot="text-field-indicator"], [data-slot="textarea-indicator"]) {
+    display: none;
+  }
+
+  :where([data-slot="text-field-input"], [data-slot="textarea-input"]) {
+    caret-color: var(--m3-field-caret, var(--md-sys-color-primary));
+  }
+
+  :where([data-slot="text-field-leading"], [data-slot="textarea-leading"], [data-slot="text-field-prefix"], [data-slot="text-field-suffix"]) {
+    color: var(--m3-field-icon-color, var(--md-sys-color-on-surface-variant));
+  }
+
+  :where([data-slot="text-field-trailing"], [data-slot="textarea-trailing"]) {
+    color: var(--m3-field-trailing-color, var(--md-sys-color-on-surface-variant));
+  }
+
+  :where([data-slot="text-field-supporting-row"], [data-slot="textarea-supporting-row"]) {
+    padding-block-start: 2px;
+    line-height: 12px;
   }
 
   :where([data-slot="select-trigger"]) {

@@ -49,6 +49,7 @@ const palettes = [
     outline: 'rgb(202, 196, 208)',
     surface: 'rgb(254, 247, 255)',
     surfaceLow: 'rgb(247, 242, 250)',
+    surfaceContainer: 'rgb(243, 237, 247)',
     surfaceHigh: 'rgb(236, 230, 240)',
     surfaceHighest: 'rgb(230, 224, 233)',
     error: 'rgb(179, 38, 30)',
@@ -64,6 +65,7 @@ const palettes = [
     outline: 'rgb(73, 69, 79)',
     surface: 'rgb(20, 18, 24)',
     surfaceLow: 'rgb(29, 27, 32)',
+    surfaceContainer: 'rgb(33, 31, 38)',
     surfaceHigh: 'rgb(43, 41, 48)',
     surfaceHighest: 'rgb(54, 52, 59)',
     error: 'rgb(242, 184, 181)',
@@ -165,13 +167,18 @@ it.each(palettes)('renders semantic Material 3 components in the $theme theme wi
   expect(style('chip').height).toBe('32px')
 
   expect(style('field-container').minHeight).toBe('56px')
-  expect(style('filled-field').backgroundColor).toBe(palette.surfaceHighest)
-  expect(style('notch').maxWidth).toBe('0px')
+  expect(style('field-container').borderRadius).toBe('16px')
+  expect(style('filled-field').backgroundColor).toBe(palette.surfaceContainer)
+  expect(style('notch').display).toBe('none')
+  expect(style('outline').borderTopColor).toBe(palette.outline)
   element('field-input').focus()
-  expect(style('notch').maxWidth).toBe('100%')
-  expect(style('outline').borderTopWidth).toBe('2px')
+  expect(style('notch').display).toBe('none')
+  expect(style('outline').borderTopWidth).toBe('1px')
+  expect(style('field-container').outlineWidth).toBe('3px')
   await expect.poll(() => style('label').fontSize).toBe('12px')
-  await expect.poll(() => style('outline').borderTopColor).toBe(palette.primary)
+  await expect.poll(() => style('label').top).toBe('8px')
+  expect(style('outline').borderTopColor).toBe(palette.outline)
+  expect(style('field-input').caretColor).toBe(palette.primary)
   element('field-input').setAttribute('aria-invalid', 'true')
   await expect.poll(() => style('outline').borderTopColor).toBe(palette.error)
 
@@ -377,7 +384,7 @@ it('keeps an empty outlined field legend hidden on focus and with a value', asyn
   }
 
   await title.click()
-  expect(style('outline').borderTopWidth).toBe('2px')
+  expect(style('outline').borderTopWidth).toBe('1px')
   expectClosedNotch()
 
   await title.fill('Atlas')

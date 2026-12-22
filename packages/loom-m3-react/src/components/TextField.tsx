@@ -35,7 +35,7 @@ export interface TextFieldProps extends HTMLAttributes<
   trailing?: ReactNode
 }
 export function TextField({
-  leading, trailing, variant = 'outlined', label, supportingText, errorText, error, prefix, suffix,
+  leading, trailing, variant = 'filled', label, supportingText, errorText, error, prefix, suffix,
   type = 'text', id, className, inputClass, showCounter, maxLength, placeholder, disabled, value, defaultValue,
   onChange, onValueChange, onFocus, onBlur, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...props
 }: TextFieldProps) {
@@ -57,14 +57,10 @@ export function TextField({
       data-disabled={disabled || undefined}
       data-invalid={field.invalid || undefined}
       data-focused={focused || undefined}
-      data-floated={field.floated || undefined}
+      data-floated={field.floated || field.invalid || undefined}
     >
       <div data-slot="text-field-container">
-        {variant === 'outlined' ? (
-          <fieldset data-slot="text-field-outline" aria-hidden="true">
-            {label && <legend data-slot="text-field-notch">{label}</legend>}
-          </fieldset>
-        ) : <span data-slot="text-field-indicator" aria-hidden="true" />}
+        {variant === 'outlined' && <fieldset data-slot="text-field-outline" aria-hidden="true" />}
         {label && <label htmlFor={inputId} data-slot="text-field-label">{label}</label>}
         {leading != null && <span data-slot="text-field-leading">{leading}</span>}
         <div data-slot="text-field-content">
@@ -96,13 +92,13 @@ export function TextField({
               onBlur?.(event)
             }}
           />
-          {suffix && <span data-slot="text-field-suffix" style={label && !field.floated ? { display: 'none' } : undefined}>{suffix}</span>}
+          {suffix && <span data-slot="text-field-suffix" style={label && !field.floated && !field.invalid ? { display: 'none' } : undefined}>{suffix}</span>}
         </div>
         {trailing != null && <span data-slot="text-field-trailing">{trailing}</span>}
       </div>
       {(field.supporting || (showCounter && maxLength !== undefined)) && (
         <div data-slot="text-field-supporting-row">
-          {field.supporting && <span id={supportingId} data-slot="text-field-supporting">{field.supporting}</span>}
+          {field.supporting && <span id={supportingId} role={errorText ? 'alert' : undefined} data-slot="text-field-supporting">{field.supporting}</span>}
           {showCounter && maxLength !== undefined && (
             <span data-slot="text-field-counter">{formatFieldCounter(current.length, maxLength, '/')}</span>
           )}

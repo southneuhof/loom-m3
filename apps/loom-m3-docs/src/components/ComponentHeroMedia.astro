@@ -531,21 +531,20 @@ const plus = 'M-9 0H9M0-9V9'
 
   {name === 'text-field' && (
     <g>
-      <rect x="-116" y="-55" width="232" height="46" rx="4" fill="none" stroke="var(--primary)" stroke-width="2" />
-      <rect x="-106" y="-61" width="62" height="12" fill="var(--paper)" />
-      <text x="-101" y="-51" font-size="11" fill="var(--primary)">Trip name</text>
-      <text x="-101" y="-26" font-size="16">Backroads</text>
-      <path d={cross} transform="translate(92 -32) scale(.75)" class="line" />
-      <rect x="-116" y="10" width="232" height="46" rx="4" fill="none" stroke="var(--muted)" />
-      <text x="-101" y="39" font-size="16" fill="var(--muted)">Destination</text>
+      <rect x="-116" y="-55" width="232" height="56" rx="16" fill="var(--panel)" />
+      <text x="-100" y="-34" font-size="12" fill="var(--muted)">Trip name</text>
+      <text x="-100" y="-14" font-size="16">Backroads</text>
+      <path d="M-21-30v20" stroke="var(--primary)" />
+      <path d={cross} transform="translate(88 -27) scale(.75)" class="line" />
+      <rect x="-116" y="21" width="232" height="56" rx="16" fill="var(--panel)" />
+      <text x="-100" y="55" font-size="16" fill="var(--muted)">Destination</text>
     </g>
   )}
 
   {name === 'textarea' && (
     <g>
-      <rect x="-113" y="-58" width="226" height="116" rx="4" fill="var(--raised)" />
-      <path d="M-113 58h226" stroke="var(--primary)" stroke-width="2" />
-      <text x="-99" y="-38" font-size="12" fill="var(--primary)">Notes</text>
+      <rect x="-113" y="-58" width="226" height="116" rx="16" fill="var(--panel)" />
+      <text x="-97" y="-38" font-size="12" fill="var(--muted)">Notes</text>
       <text x="-99" y="-11" font-size="16">Meet at the lake</text>
       <text x="-99" y="10" font-size="16">before sunset.</text>
     </g>

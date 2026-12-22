@@ -5,7 +5,7 @@ export default function TextareaDemo() {
     <div className="grid items-start gap-6 sm:grid-cols-2">
       <Textarea label="Description" maxLength={180} showCounter />
       <Textarea
-        variant="filled"
+        variant="outlined"
         label="Notes"
         supportingText="The field grows as you add lines."
         autoResize

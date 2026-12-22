@@ -37,7 +37,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K) {
 it('floats a field label on focus and submits live input values with an accessible error', async () => {
   document.body.innerHTML = `
     <form>
-      <loom-text-field label="Title" name="title" suffix="!" supporting-text="Keep it short" error-text="Use a new title" max-length="12" show-counter></loom-text-field>
+      <loom-text-field label="Title" name="title" suffix="!" supporting-text="Keep it short" max-length="12" show-counter></loom-text-field>
       <button type="reset">Reset</button>
     </form>
   `
@@ -48,11 +48,15 @@ it('floats a field label on focus and submits live input values with an accessib
   field.addEventListener('valuechange', values)
   field.addEventListener('change', change)
   expect(field.hasAttribute('data-floated')).toBe(false)
-  await title.click()
+  expect(field.variant).toBe('filled')
+  await page.getByText('Title', { exact: true }).click()
+  await expect.element(title).toHaveFocus()
   expect(field.hasAttribute('data-floated')).toBe(true)
   await userEvent.keyboard('Rain')
+  field.errorText = 'Use a new title'
   await expect.element(title).toHaveAttribute('aria-invalid', 'true')
   await expect.element(title).toHaveAccessibleDescription('Use a new title')
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Use a new title')
   await expect.element(page.getByText('4/12')).toBeVisible()
   expect(values).toHaveBeenLastCalledWith(expect.objectContaining({ detail: { value: 'Rain' } }))
   expect(new FormData(element('form')).get('title')).toBe('Rain')
@@ -60,10 +64,13 @@ it('floats a field label on focus and submits live input values with an accessib
   expect(change).toHaveBeenCalledTimes(1)
   await page.getByRole('button', { name: 'Reset' }).click()
   await expect.element(title).toHaveValue('')
+  expect(field.hasAttribute('data-floated')).toBe(true)
+  field.errorText = undefined
   await expect.poll(() => field.hasAttribute('data-floated')).toBe(false)
+  await expect.element(page.getByRole('alert')).not.toBeInTheDocument()
 })
 
-it('renders outlined text field and textarea notches only while a label is present', async () => {
+it('switches between expressive filled and outlined fields without introducing a notch', async () => {
   document.body.innerHTML = `
     <loom-text-field aria-label="Title"></loom-text-field>
     <loom-textarea aria-label="Notes"></loom-textarea>
@@ -72,13 +79,21 @@ it('renders outlined text field and textarea notches only while a label is prese
     const input = page.getByRole('textbox', { name: field.getAttribute('aria-label') ?? '' })
     await input.fill('Atlas')
     await expect.element(input).toHaveFocus()
-    const notch = () => field.querySelector('fieldset > legend')
-    expect(notch()).toBeNull()
+    expect(field.dataset.variant).toBe('filled')
+    expect(field.querySelector('fieldset')).toBeNull()
+    expect(field.querySelector('[data-slot$="-indicator"]')).toBeNull()
 
+    field.variant = 'outlined'
+    expect(field.querySelector('fieldset')).not.toBeNull()
     field.label = 'Project'
-    expect(notch()?.textContent).toBe('Project')
+    expect(field.querySelector('fieldset > legend')).toBeNull()
+    expect(field.querySelector('label')?.textContent).toBe('Project')
+    await expect.element(input).toHaveFocus()
     field.label = undefined
-    expect(notch()).toBeNull()
+    expect(field.querySelector('label')).toBeNull()
+    field.variant = 'filled'
+    expect(field.querySelector('fieldset')).toBeNull()
+    await expect.element(input).toHaveValue('Atlas')
   }
 })
 

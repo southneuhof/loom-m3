@@ -72,16 +72,18 @@ export const fixtures = {
       h('RadioGroupItem', { key: label, value: label.toLowerCase(), label }))),
     output('radio', 'alpha'),
   ]),
-  'text-field-filled': fixture('text-field text-field-container text-field-input text-field-counter', ({ h, model, set }) => [
-    h('TextField', { variant: 'filled', label: 'Title', showCounter: true, maxLength: 20, ...model('title', 'One', 'value') }),
+  'text-field-filled': fixture('text-field text-field-container text-field-label text-field-input text-field-counter', ({ h, model, set }) => [
+    h('TextField', { label: 'Title', showCounter: true, maxLength: 20, ...model('title', 'One', 'value') }),
     h('button', { type: 'button', onClick: () => set('title', 'External') }, 'Set title'),
   ]),
-  'text-field-outlined': fixture('text-field text-field-container text-field-input', ({ h }) =>
+  'text-field-outlined': fixture('text-field text-field-container text-field-label text-field-input', ({ h }) =>
     h('TextField', { variant: 'outlined', label: 'Optional title', 'aria-invalid': 'false' })),
-  'text-field-error': fixture('text-field text-field-container text-field-input text-field-supporting', ({ h }) =>
+  'text-field-error': fixture('text-field text-field-container text-field-label text-field-input text-field-supporting', ({ h }) =>
     h('TextField', { variant: 'filled', label: 'Required title', errorText: 'Enter a title' })),
-  textarea: fixture('textarea textarea-container textarea-input', ({ h, model }) =>
+  textarea: fixture('textarea textarea-container textarea-label textarea-input', ({ h, model }) =>
     h('Textarea', { label: 'Notes', ...model('notes', 'A short note') })),
+  'textarea-outlined': fixture('textarea textarea-container textarea-label textarea-input', ({ h }) =>
+    h('Textarea', { variant: 'outlined', label: 'Optional notes' })),
   select: fixture('select-field select-trigger', ({ h, model, output }) => [
     h('Select', model('select', 'alpha'), [
       h('SelectTrigger', { label: 'Delivery', 'aria-invalid': 'false' }),

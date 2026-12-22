@@ -267,6 +267,16 @@ async function interactions(page, framework) {
 
   await open(page, path('text-field'))
   const field = live.getByRole('textbox', { name: 'Project name', exact: true })
+  const container = live.locator('[data-slot="text-field"]').filter({
+    has: page.getByRole('textbox', { name: 'Project name', exact: true }),
+  })
+  const outlined = live.locator('[data-slot="text-field"]').filter({
+    has: page.getByRole('textbox', { name: 'Email address', exact: true }),
+  })
+  await expect(container).toHaveAttribute('data-variant', 'filled')
+  await expect(outlined).toHaveAttribute('data-variant', 'outlined')
+  await expect(container.locator('[data-slot="text-field-indicator"]')).toHaveCount(0)
+  await expect(outlined.locator('[data-slot="text-field-notch"]')).toHaveCount(0)
   await field.fill('Trail guide')
   await expect(field).toHaveValue('Trail guide')
   await expect(live).toContainText(/11\s*\/\s*32/)

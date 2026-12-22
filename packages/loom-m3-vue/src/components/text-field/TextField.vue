@@ -32,7 +32,7 @@ import { cn } from '@southneuhof/loom-m3-core/tailwind'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<TextFieldProps>(), {
-  variant: 'outlined',
+  variant: 'filled',
   type: 'text',
 })
 const modelValue = defineModel<string>({ default: '' })
@@ -62,14 +62,11 @@ const field = computed(() => resolveFieldState({
     :data-disabled="disabled || undefined"
     :data-invalid="field.invalid || undefined"
     :data-focused="focused || undefined"
-    :data-floated="field.floated || undefined"
+    :data-floated="field.floated || field.invalid || undefined"
     :class="cn(props.class)"
   >
     <div data-slot="text-field-container">
-      <fieldset v-if="variant === 'outlined'" data-slot="text-field-outline" aria-hidden="true">
-        <legend v-if="label" data-slot="text-field-notch">{{ label }}</legend>
-      </fieldset>
-      <span v-else data-slot="text-field-indicator" aria-hidden="true" />
+      <fieldset v-if="variant === 'outlined'" data-slot="text-field-outline" aria-hidden="true" />
       <label
         v-if="label"
         :for="inputId"
@@ -99,14 +96,14 @@ const field = computed(() => resolveFieldState({
           @focus="focused = true"
           @blur="focused = false"
         >
-        <span v-if="suffix" v-show="!label || field.floated" data-slot="text-field-suffix">{{ suffix }}</span>
+        <span v-if="suffix" v-show="!label || field.floated || field.invalid" data-slot="text-field-suffix">{{ suffix }}</span>
       </div>
       <span v-if="$slots.trailing" data-slot="text-field-trailing">
         <slot name="trailing" />
       </span>
     </div>
     <div v-if="field.supporting || (showCounter && maxLength !== undefined)" data-slot="text-field-supporting-row">
-      <span v-if="field.supporting" :id="supportingId" data-slot="text-field-supporting">{{ field.supporting }}</span>
+      <span v-if="field.supporting" :id="supportingId" :role="errorText ? 'alert' : undefined" data-slot="text-field-supporting">{{ field.supporting }}</span>
       <span v-if="showCounter && maxLength !== undefined" data-slot="text-field-counter">
         {{ formatFieldCounter(modelValue.length, maxLength, '/') }}
       </span>

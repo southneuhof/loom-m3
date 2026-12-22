@@ -10,7 +10,7 @@ export default function TextFieldDemo() {
         showCounter
       />
       <TextField
-        variant="filled"
+        variant="outlined"
         label="Email address"
         type="email"
         autoComplete="email"

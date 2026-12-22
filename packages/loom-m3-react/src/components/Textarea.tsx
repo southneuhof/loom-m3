@@ -25,7 +25,7 @@ export interface TextareaProps extends HTMLAttributes<
 }
 
 export function Textarea({
-  trailing, variant = 'outlined', value, defaultValue, modelValue, onValueChange, onChange, maxLength, showCounter,
+  trailing, variant = 'filled', value, defaultValue, modelValue, onValueChange, onChange, maxLength, showCounter,
   autoResize, label, supportingText, errorText, error, rows = 3, id, className, inputClass, placeholder,
   disabled, onFocus, onBlur, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...props
 }: TextareaProps) {
@@ -48,17 +48,13 @@ export function Textarea({
       className={cn(className)}
       data-slot="textarea"
       data-variant={variant}
-      data-floated={field.floated || undefined}
+      data-floated={field.floated || field.invalid || undefined}
       data-focused={focused || undefined}
       data-invalid={field.invalid || undefined}
       data-disabled={disabled || undefined}
     >
       <div data-slot="textarea-container">
-        {variant === 'outlined' ? (
-          <fieldset data-slot="textarea-outline" aria-hidden="true">
-            {label && <legend data-slot="textarea-notch">{label}</legend>}
-          </fieldset>
-        ) : <span data-slot="textarea-indicator" aria-hidden="true" />}
+        {variant === 'outlined' && <fieldset data-slot="textarea-outline" aria-hidden="true" />}
         {label && <label htmlFor={inputId} data-slot="textarea-label">{label}</label>}
         <textarea
           {...props}
@@ -92,7 +88,7 @@ export function Textarea({
       </div>
       {(field.supporting || (showCounter && maxLength !== undefined)) && (
         <div data-slot="textarea-supporting-row">
-          {field.supporting && <span id={supportingId} data-slot="textarea-supporting">{field.supporting}</span>}
+          {field.supporting && <span id={supportingId} role={errorText ? 'alert' : undefined} data-slot="textarea-supporting">{field.supporting}</span>}
           {showCounter && maxLength !== undefined && (
             <span data-slot="textarea-counter">{formatFieldCounter(current.length, maxLength, '/')}</span>
           )}

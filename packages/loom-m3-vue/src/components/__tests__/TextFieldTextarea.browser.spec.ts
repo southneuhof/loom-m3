@@ -4,16 +4,17 @@ import { page } from 'vitest/browser'
 import { h, ref } from 'vue'
 import { mount } from './mount'
 
-it('floats an outlined label into its notch on focus and keeps it there when the field has a value', async () => {
+it('floats an outlined label inside the container without crossing the leading icon', async () => {
   const value = ref('')
   mount(() => h('section', { class: 'p-6', 'aria-label': 'Fields' }, [
     h(TextField, {
+      variant: 'outlined',
       label: 'Project name',
       maxLength: 8,
       showCounter: true,
       modelValue: value.value,
       'onUpdate:modelValue': next => { value.value = next },
-    }),
+    }, { leading: () => h('span', { style: 'display:block;width:24px;height:24px' }) }),
     h('button', 'Outside'),
   ]))
 
@@ -21,23 +22,29 @@ it('floats an outlined label into its notch on focus and keeps it there when the
   const fields = page.getByRole('region', { name: 'Fields' })
   const label = fields.locator('[data-slot="text-field-label"]')
   const outline = fields.locator('[data-slot="text-field-outline"]')
-  const notch = fields.locator('[data-slot="text-field-notch"]')
+  const leading = fields.locator('[data-slot="text-field-leading"]')
   const counter = fields.locator('[data-slot="text-field-counter"]')
   const outside = page.getByRole('button', { name: 'Outside' })
 
   await expect.element(label).toHaveStyle({ top: '28px', fontSize: '16px' })
-  await expect.element(outline).toHaveStyle({ borderTopWidth: '1px' })
-  expect(notch.element().getBoundingClientRect().width).toBe(0)
+  await expect.element(outline).toHaveStyle({ borderTopWidth: '1px', borderRadius: '16px' })
+  expect(outline.element().querySelector('legend')).toBeNull()
+  const left = () => label.element().getBoundingClientRect().left
+  const inputLeft = input.element().getBoundingClientRect().left
+  expect(left()).toBe(inputLeft)
+  expect(left() - leading.element().getBoundingClientRect().right).toBe(16)
 
-  await input.click()
-  await expect.element(label).toHaveStyle({ top: '0px', fontSize: '12px' })
-  await expect.element(outline).toHaveStyle({ borderTopWidth: '2px' })
-  expect(notch.element().getBoundingClientRect().width).toBeGreaterThan(label.element().getBoundingClientRect().width)
+  await label.click()
+  await expect.element(input).toHaveFocus()
+  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
+  await expect.element(outline).toHaveStyle({ borderTopWidth: '1px' })
+  expect(left()).toBe(inputLeft)
+  expect(label.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(input.element().getBoundingClientRect().top)
 
   await input.fill('Atlas')
   await outside.click()
   expect(value.value).toBe('Atlas')
-  await expect.element(label).toHaveStyle({ top: '0px' })
+  await expect.element(label).toHaveStyle({ top: '8px' })
   await expect.element(outline).toHaveStyle({ borderTopWidth: '1px' })
   await expect.element(counter).toHaveTextContent('5/8')
 
@@ -59,7 +66,7 @@ it('keeps outlined fields without labels free of notches on focus and with a val
     const outline = fields.locator(`[data-slot="${slot}-outline"]`)
     const notch = outline.locator(`[data-slot="${slot}-notch"]`)
     await input.click()
-    await expect.element(outline).toHaveStyle({ borderTopWidth: '2px' })
+    await expect.element(outline).toHaveStyle({ borderTopWidth: '1px' })
     await expect.element(notch).not.toBeInTheDocument()
 
     await input.fill('Atlas')
@@ -69,10 +76,9 @@ it('keeps outlined fields without labels free of notches on focus and with a val
   }
 })
 
-it('floats a filled label and connects the error message to the input', async () => {
+it('floats an invalid label inside a filled field and announces the error message', async () => {
   mount(() => h('section', { 'aria-label': 'Fields' }, [
     h(TextField, {
-      variant: 'filled',
       label: 'Email',
       supportingText: 'Use a work address.',
       errorText: 'Enter a valid email address.',
@@ -84,20 +90,26 @@ it('floats a filled label and connects the error message to the input', async ()
   const email = page.getByRole('textbox', { name: 'Email' })
   const fields = page.getByRole('region', { name: 'Fields' })
   const label = fields.locator('[data-slot="text-field-label"]').and(page.getByText('Email', { exact: true }))
-  const indicator = fields.locator('[data-slot="text-field-indicator"]')
-  await expect.element(label).toHaveStyle({ top: '28px' })
+  const field = fields.locator('[data-slot="text-field"]').filter({ has: email })
+  const container = field.locator('[data-slot="text-field-container"]')
+  await expect.element(field).toHaveAttribute('data-variant', 'filled')
+  await expect.element(container).toHaveStyle({ backgroundColor: 'rgb(249, 222, 220)', borderRadius: '16px' })
+  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
   await expect.element(email).toHaveAttribute('aria-invalid', 'true')
   await expect.element(email).toHaveAccessibleDescription('Enter a valid email address.')
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Enter a valid email address.')
   await expect.element(page.getByRole('textbox', { name: 'Account ID' })).toBeDisabled()
 
-  await email.click()
+  await label.click()
+  await expect.element(email).toHaveFocus()
   await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
-  await expect.element(indicator).toHaveStyle({ scale: '1 2' })
+  await expect.element(container).toHaveStyle({ outlineWidth: '3px' })
+  await expect.element(field.locator('[data-slot="text-field-indicator"]')).not.toBeInTheDocument()
 
   await email.fill('team@example.test')
   await page.getByRole('button', { name: 'Outside' }).click()
   await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
-  await expect.poll(() => indicator.element().getBoundingClientRect().height).toBe(1)
+  expect(getComputedStyle(container.element()).outlineStyle).toBe('none')
 })
 
 it('grows an auto-resizing textarea for multiline input and shrinks after clearing', async () => {

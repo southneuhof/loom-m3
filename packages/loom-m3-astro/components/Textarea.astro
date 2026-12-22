@@ -14,7 +14,7 @@ interface Props extends HTMLAttributes<'textarea'> {
 }
 
 const {
-  variant = 'outlined',
+  variant = 'filled',
   value,
   label,
   supportingText,
@@ -30,17 +30,13 @@ const {
   ...attributes
 } = Astro.props
 const supportingId = `${id}-supporting`
-const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldState({
+const { supporting, ariaInvalid: invalid, invalid: fieldInvalid, describedBy, floated } = resolveFieldState({
   error, errorText, supportingText, ariaInvalid, ariaDescribedBy, supportingId, placeholder,
 })
 ---
-<div class={className} data-slot="textarea" data-variant={variant} data-floated={floated ? '' : undefined}>
+<div class={className} data-slot="textarea" data-variant={variant} data-invalid={fieldInvalid ? '' : undefined} data-floated={floated || fieldInvalid ? '' : undefined}>
   <div data-slot="textarea-container">
-    {variant === 'outlined' ? (
-      <fieldset data-slot="textarea-outline" aria-hidden="true">
-        {label && <legend>{label}</legend>}
-      </fieldset>
-    ) : <span data-slot="textarea-indicator" aria-hidden="true"></span>}
+    {variant === 'outlined' && <fieldset data-slot="textarea-outline" aria-hidden="true"></fieldset>}
     {label && <label for={id} data-slot="textarea-label">{label}</label>}
     <textarea
       {...attributes}
@@ -56,7 +52,7 @@ const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldS
   </div>
   {supporting && (
     <div data-slot="textarea-supporting-row">
-      <span id={supportingId} data-slot="textarea-supporting">{supporting}</span>
+      <span id={supportingId} role={errorText ? 'alert' : undefined} data-slot="textarea-supporting">{supporting}</span>
     </div>
   )}
 </div>

@@ -140,18 +140,29 @@ test('React server entry covers the existing parts and Material variant contract
   const expected = await baselineExports()
   assert.deepEqual(expected.filter(name => typeof ui[name] !== 'function'), [])
 
-  await t.test('outlined fields render a notch only when they have a label', () => {
+  await t.test('text fields and textareas use Expressive filled and outlined variants', () => {
     for (const [slot, render] of [
-      ['text-field', label => h(ui.TextField, { label, defaultValue: 'Atlas' })],
-      ['textarea', label => h(ui.Textarea, { label, defaultValue: 'Atlas' })],
-      ['select', label => h(ui.Select, { defaultValue: 'atlas' }, h(ui.SelectTrigger, { label }))],
+      ['text-field', variant => h(ui.TextField, { label: 'Project', variant, defaultValue: 'Atlas' })],
+      ['textarea', variant => h(ui.Textarea, { label: 'Project', variant, defaultValue: 'Atlas' })],
     ]) {
-      const unlabeled = renderToStaticMarkup(render())
-      assert.ok(unlabeled.includes(`data-slot="${slot}-outline"`))
-      assert.ok(!unlabeled.includes(`data-slot="${slot}-notch"`))
-      const labeled = renderToStaticMarkup(render('Project'))
-      assert.ok(labeled.includes(`<legend data-slot="${slot}-notch">Project</legend>`))
+      for (const variant of [undefined, 'outlined']) {
+        const markup = renderToStaticMarkup(render(variant))
+        assert.ok(markup.includes(`data-variant="${variant ?? 'filled'}"`))
+        assert.ok(markup.includes(`data-slot="${slot}-label"`))
+        assert.equal(markup.includes(`data-slot="${slot}-outline"`), variant === 'outlined')
+        assert.ok(!markup.includes(`data-slot="${slot}-notch"`))
+        assert.ok(!markup.includes(`data-slot="${slot}-indicator"`))
+      }
     }
+  })
+
+  await t.test('outlined select renders a notch only when it has a label', () => {
+    const render = label => h(ui.Select, { defaultValue: 'atlas' }, h(ui.SelectTrigger, { label }))
+    const unlabeled = renderToStaticMarkup(render())
+    assert.ok(unlabeled.includes('data-slot="select-outline"'))
+    assert.ok(!unlabeled.includes('data-slot="select-notch"'))
+    const labeled = renderToStaticMarkup(render('Project'))
+    assert.ok(labeled.includes('<legend data-slot="select-notch">Project</legend>'))
   })
 
   for (const { family, variants } of manifest) {

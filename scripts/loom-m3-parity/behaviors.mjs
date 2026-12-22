@@ -37,11 +37,28 @@ export const behaviors = [
     assert.notEqual(await trigger.getAttribute('aria-invalid'), 'true')
   }],
   ['text-field-filled', 'controlled TextField counter updates from its parent', async page => {
+    assert.equal(await part(page, 'text-field').getAttribute('data-variant'), 'filled')
     const counter = part(page, 'text-field-counter')
     assert.match(await counter.innerText(), /^3\s*\/\s*20$/)
     await button(page, 'Set title').click()
     assert.equal(await page.getByRole('textbox', { name: 'Title' }).inputValue(), 'External')
     assert.match(await counter.innerText(), /^8\s*\/\s*20$/)
+  }],
+  ['text-field-outlined', 'outlined TextField keeps its floating label inside the field', async page => {
+    const field = part(page, 'text-field')
+    const label = part(field, 'text-field-label')
+    assert.equal(await field.getAttribute('data-variant'), 'outlined')
+    await field.getByRole('textbox').fill('Atlas')
+    await page.waitForFunction(() => {
+      const label = document.querySelector('[data-slot="text-field-label"]')
+      const input = document.querySelector('[data-slot="text-field-input"]')
+      return label.getBoundingClientRect().bottom <= input.getBoundingClientRect().top + 1
+    })
+    const container = await part(field, 'text-field-container').boundingBox()
+    const floatedLabel = await label.boundingBox()
+    assert.ok(floatedLabel.y > container.y)
+    assert.ok(floatedLabel.y + floatedLabel.height <= container.y + container.height)
+    assert.equal(await part(field, 'text-field-notch').count(), 0)
   }],
   ['navigation-rail', 'controlled NavigationRail moves the badge on expand and collapse', async page => {
     const rail = part(page, 'navigation-rail')

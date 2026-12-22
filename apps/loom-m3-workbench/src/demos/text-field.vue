@@ -5,7 +5,7 @@ import { TextField } from '@southneuhof/loom-m3-vue/components/text-field/index'
 <template>
   <div class="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
     <TextField label="Project name" supporting-text="Appears on the project page." :max-length="32" show-counter />
-    <TextField variant="filled" label="Email address" type="email" autocomplete="email">
+    <TextField variant="outlined" label="Email address" type="email" autocomplete="email">
       <template #leading>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <rect x="3" y="5" width="18" height="14" rx="2" />

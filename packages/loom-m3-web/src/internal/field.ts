@@ -15,7 +15,7 @@ export abstract class LoomField<T extends HTMLInputElement | HTMLTextAreaElement
   protected abstract readonly fieldSlot: 'text-field' | 'textarea'
   #parts?: ReturnType<typeof fieldParts>
 
-  get variant() { return enumAttr(this, 'variant', variants, 'outlined') }
+  get variant() { return enumAttr(this, 'variant', variants, 'filled') }
   set variant(value: FieldVariant) { reflectStr(this, 'variant', value) }
   get label() { return strAttr(this, 'label') }
   set label(value: string | undefined) { reflectStr(this, 'label', value) }
@@ -65,7 +65,7 @@ export abstract class LoomField<T extends HTMLInputElement | HTMLTextAreaElement
 
   protected update() {
     if (!this.#parts) return
-    const { container, outline, notch, line, label, row, supporting, counter } = this.#parts
+    const { container, outline, label, row, supporting, counter } = this.#parts
     const focused = this.input.matches(':focus')
     const state = resolveFieldState({
       supportingText: this.supportingText, errorText: this.errorText, error: this.error,
@@ -73,16 +73,17 @@ export abstract class LoomField<T extends HTMLInputElement | HTMLTextAreaElement
       value: this.input.value, focused, ariaInvalid: this.ariaInvalid, ariaDescribedBy: strAttr(this, 'aria-describedby'),
     })
     const { variant, maxLength } = this
-    const chrome = variant === 'filled' ? line : outline
-    if (container.firstChild !== chrome) container.firstChild?.replaceWith(chrome)
+    if (variant === 'outlined') {
+      if (outline.parentNode !== container) container.prepend(outline)
+    } else outline.remove()
     label.htmlFor = this.input.id
     if (this.label) {
-      if (notch.textContent !== this.label) notch.textContent = this.label
-      if (notch.parentNode !== outline) outline.append(notch)
-      if (label.parentNode !== container) chrome.after(label)
+      if (label.parentNode !== container) {
+        if (outline.parentNode === container) outline.after(label)
+        else container.prepend(label)
+      }
       if (label.textContent !== this.label) label.textContent = this.label
     } else {
-      notch.remove()
       label.remove()
     }
 
@@ -90,9 +91,10 @@ export abstract class LoomField<T extends HTMLInputElement | HTMLTextAreaElement
     this.toggleAttribute('data-disabled', this.disabled)
     this.toggleAttribute('data-invalid', state.invalid)
     this.toggleAttribute('data-focused', focused)
-    this.toggleAttribute('data-floated', state.floated)
+    this.toggleAttribute('data-floated', state.floated || state.invalid)
     setAttributes(this.input, { 'aria-invalid': state.ariaInvalid, 'aria-describedby': state.describedBy })
     if (state.supporting) {
+      setAttributes(supporting, { role: this.errorText ? 'alert' : undefined })
       if (supporting.parentNode !== row) row.prepend(supporting)
       if (supporting.textContent !== state.supporting) supporting.textContent = state.supporting
     } else supporting.remove()
@@ -107,12 +109,9 @@ export abstract class LoomField<T extends HTMLInputElement | HTMLTextAreaElement
 }
 
 function fieldParts(doc: Document, slot: string) {
-  const notch = slotPart(doc, 'legend', `${slot}-notch`, [])
-  const outline = slotPart(doc, 'fieldset', `${slot}-outline`, [], { 'aria-hidden': true })
   return {
-    notch, outline,
-    container: slotPart(doc, 'div', `${slot}-container`, [outline]),
-    line: slotPart(doc, 'span', `${slot}-indicator`, [], { 'aria-hidden': true }),
+    outline: slotPart(doc, 'fieldset', `${slot}-outline`, [], { 'aria-hidden': true }),
+    container: slotPart(doc, 'div', `${slot}-container`, []),
     label: slotPart(doc, 'label', `${slot}-label`, []),
     row: slotPart(doc, 'div', `${slot}-supporting-row`, []),
     supporting: slotPart(doc, 'span', `${slot}-supporting`, [], { id: nextId(`${slot}-supporting`) }),

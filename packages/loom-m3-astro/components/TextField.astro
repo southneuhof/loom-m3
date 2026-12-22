@@ -17,7 +17,7 @@ interface Props extends HTMLAttributes<'input'> {
 }
 
 const {
-  variant = 'outlined',
+  variant = 'filled',
   label,
   supportingText,
   errorText,
@@ -38,17 +38,13 @@ const {
 const hasCounter = showCounter && maxLength != null
 const Wrapper = hasCounter ? 'loom-text-field-counter' : 'div'
 const supportingId = `${id}-supporting`
-const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldState({
+const { supporting, ariaInvalid: invalid, invalid: fieldInvalid, describedBy, floated } = resolveFieldState({
   error, errorText, supportingText, ariaInvalid, ariaDescribedBy, supportingId, placeholder, prefix,
 })
 ---
-<Wrapper class={className} data-slot="text-field" data-variant={variant} data-floated={floated ? '' : undefined}>
+<Wrapper class={className} data-slot="text-field" data-variant={variant} data-invalid={fieldInvalid ? '' : undefined} data-floated={floated || fieldInvalid ? '' : undefined}>
   <div data-slot="text-field-container">
-    {variant === 'outlined' ? (
-      <fieldset data-slot="text-field-outline" aria-hidden="true">
-        {label && <legend>{label}</legend>}
-      </fieldset>
-    ) : <span data-slot="text-field-indicator" aria-hidden="true"></span>}
+    {variant === 'outlined' && <fieldset data-slot="text-field-outline" aria-hidden="true"></fieldset>}
     {label && <label for={id} data-slot="text-field-label">{label}</label>}
     {Astro.slots.has('leading') && <span data-slot="text-field-leading"><slot name="leading" /></span>}
     <div data-slot="text-field-content">
@@ -70,7 +66,7 @@ const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldS
   </div>
   {(supporting || hasCounter) && (
     <div data-slot="text-field-supporting-row">
-      {supporting && <span id={supportingId} data-slot="text-field-supporting">{supporting}</span>}
+      {supporting && <span id={supportingId} role={errorText ? 'alert' : undefined} data-slot="text-field-supporting">{supporting}</span>}
       {hasCounter && <span data-slot="text-field-counter">{formatFieldCounter(String(attributes.value ?? '').length, Number(maxLength))}</span>}
     </div>
   )}
