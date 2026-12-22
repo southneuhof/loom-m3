@@ -42,6 +42,7 @@ it('floats a field label on focus and submits live input values with an accessib
     </form>
   `
   const field = element('loom-text-field')
+  const container = field.querySelector('[data-slot="text-field-container"]')!
   const title = page.getByRole('textbox', { name: 'Title' })
   const values = vi.fn()
   const change = vi.fn()
@@ -52,8 +53,10 @@ it('floats a field label on focus and submits live input values with an accessib
   await page.getByText('Title', { exact: true }).click()
   await expect.element(title).toHaveFocus()
   expect(field.hasAttribute('data-floated')).toBe(true)
+  expect(getComputedStyle(container).outlineStyle).toBe('none')
   await userEvent.keyboard('Rain')
   field.errorText = 'Use a new title'
+  expect(getComputedStyle(container).outlineStyle).toBe('none')
   await expect.element(title).toHaveAttribute('aria-invalid', 'true')
   await expect.element(title).toHaveAccessibleDescription('Use a new title')
   await expect.element(page.getByRole('alert')).toHaveTextContent('Use a new title')
@@ -62,6 +65,10 @@ it('floats a field label on focus and submits live input values with an accessib
   expect(new FormData(element('form')).get('title')).toBe('Rain')
   await userEvent.tab()
   expect(change).toHaveBeenCalledTimes(1)
+  await userEvent.tab({ shift: true })
+  await expect.element(title).toHaveFocus()
+  expect(getComputedStyle(container).outlineWidth).toBe('3px')
+  expect(getComputedStyle(container).outlineOffset).toBe('-3px')
   await page.getByRole('button', { name: 'Reset' }).click()
   await expect.element(title).toHaveValue('')
   expect(field.hasAttribute('data-floated')).toBe(true)

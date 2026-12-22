@@ -18,6 +18,7 @@ export interface ComboboxInputProps {
 
 <script setup lang="ts">
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
+import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import { ComboboxInput as SdkInput } from '@ui-sdk/vue/combobox'
 import { computed, inject, onMounted, onScopeDispose } from 'vue'
 import { asHTMLElement } from '../../lib/floating'
@@ -42,6 +43,7 @@ onScopeDispose(() => {
 })
 
 onMounted(() => {
+  installEditableFocus(document)
   if (props.autoFocus) root?.input.value?.focus()
 })
 

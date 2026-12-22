@@ -49,8 +49,11 @@ const {
 </div>
 
 <script>
+  import { installEditableFocus } from '@southneuhof/loom-m3-core'
   import { clearSearchInput } from '@southneuhof/loom-m3-core/dom/search-bar'
   import './ripple'
+
+  installEditableFocus(document)
 
   document.addEventListener('click', event => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return

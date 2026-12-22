@@ -21,6 +21,12 @@ Set custom color roles after the theme import. Set the corresponding `on-*` role
 
 The corner-radius tokens set the corner shape of components. Use the [shape library](/shape-library/) for named outlines and morphs.
 
+## Keyboard focus
+
+Interactive controls show a focus ring when navigating with the keyboard. Editable fields retain their active label and caret when clicked, and display the ring when reached by keyboard or equivalent navigation. Text fields, menu items, list items, and tabs use an inward ring to keep the focus indicator within the control. [Material focus states](https://m3.material.io/foundations/interaction/states/applying-states#bc6d6853-48ef-490e-8076-448e89e69f0f)
+
+The focus ring defaults to `--md-sys-color-secondary` with a 3px stroke and a 2px outward gap. Override `--md-focus-ring-color`, `--md-focus-ring-width`, and `--md-focus-ring-outward-offset` on the root or a component. Inward rings use the stroke width as their inset.
+
 ## Motion
 
 Vue, React, and Astro use the motion rules in Loom M3 Core. The component pattern determines which motion rules apply.

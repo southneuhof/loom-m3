@@ -4,6 +4,7 @@ import { ComboboxInput as Root } from '@ui-sdk/react/combobox'
 import { Primitive, type PrimitiveOptions } from '../lib/Primitive'
 import type { HTMLAttributes } from '../lib/attributes'
 import { ComboboxContext, ComboboxField, type ComboboxValue } from './Combobox'
+import { useEditableFocus } from '../lib/useEditableFocus'
 
 export interface ComboboxInputProps extends HTMLAttributes<'input', 'value' | 'defaultValue' | 'readOnly' | 'children'>, PrimitiveOptions {
   modelValue?: string
@@ -17,6 +18,7 @@ export function ComboboxInput({
   as = 'input', asChild, children, className, disabled, modelValue, onValueChange, ariaLabel,
   displayValue, onFocus, onClick, ...props
 }: ComboboxInputProps) {
+  useEditableFocus()
   const root = useContext(ComboboxContext)
   const field = useContext(ComboboxField)
   const inactive = disabled || field?.disabled || root?.disabled

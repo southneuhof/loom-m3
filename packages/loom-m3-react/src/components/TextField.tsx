@@ -4,6 +4,7 @@ import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import type { HTMLAttributes } from '../lib/attributes'
 import { useValue } from '../lib/useValue'
+import { useEditableFocus } from '../lib/useEditableFocus'
 export interface TextFieldProps extends HTMLAttributes<
   'input',
   | 'variant'
@@ -39,6 +40,7 @@ export function TextField({
   type = 'text', id, className, inputClass, showCounter, maxLength, placeholder, disabled, value, defaultValue,
   onChange, onValueChange, onFocus, onBlur, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...props
 }: TextFieldProps) {
+  useEditableFocus()
   const uid = useId()
   const inputId = id ?? `text-field-${uid}`
   const supportingId = `text-field-${uid}-supporting`

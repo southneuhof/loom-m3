@@ -42,10 +42,16 @@
     }
   }
 
-  :where(.m3-focus-ring) {
+  :where(
+    .m3-focus-ring,
+    [data-slot="toolbar-button"],
+    [data-slot="dialog-trigger"], [data-slot="sheet-trigger"],
+    [data-slot="menu-trigger"], [data-slot="context-menu-trigger"],
+    [data-slot="popover-trigger"], [data-slot="tooltip-trigger"]
+  ) {
     &:where(:focus-visible) {
-      outline: 3px solid var(--md-sys-color-secondary);
-      outline-offset: 2px;
+      outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+      outline-offset: var(--md-focus-ring-outward-offset, 2px);
     }
   }
 

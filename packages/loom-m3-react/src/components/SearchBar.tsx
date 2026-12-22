@@ -5,6 +5,7 @@ import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import type { HTMLAttributes } from '../lib/attributes'
 import { CloseIcon, Icon } from '../lib/CloseIcon'
 import { useRipple } from '../lib/useRipple'
+import { useEditableFocus } from '../lib/useEditableFocus'
 export interface SearchBarProps extends Omit<
   HTMLAttributes<'input', 'ariaLabel' | 'inputClass' | 'clearable' | 'leading' | 'clearIcon' | 'trailing'>,
   'type' | 'onSubmit'
@@ -28,6 +29,7 @@ export function SearchBar({
   'aria-label': ariaLabelAttribute, 'aria-labelledby': labelledBy, ...props
 }: SearchBarProps) {
   useRipple()
+  useEditableFocus()
   const input = useRef<HTMLInputElement>(null)
 
   function clear() {

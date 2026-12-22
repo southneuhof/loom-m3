@@ -5,6 +5,7 @@ import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import type { HTMLAttributes } from '../lib/attributes'
 import { useValue } from '../lib/useValue'
+import { useEditableFocus } from '../lib/useEditableFocus'
 export interface TextareaProps extends HTMLAttributes<
   'textarea',
   'variant' | 'value' | 'label' | 'supportingText' | 'errorText' | 'error' | 'inputClass' | 'trailing'
@@ -29,6 +30,7 @@ export function Textarea({
   autoResize, label, supportingText, errorText, error, rows = 3, id, className, inputClass, placeholder,
   disabled, onFocus, onBlur, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...props
 }: TextareaProps) {
+  useEditableFocus()
   const uid = useId()
   const input = useRef<HTMLTextAreaElement>(null)
   const inputId = id ?? `textarea-${uid}`

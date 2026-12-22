@@ -24,8 +24,8 @@ export interface TextareaProps {
 
 <script setup lang="ts">
 import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
-import { computed, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
-import { resizeTextarea } from '@southneuhof/loom-m3-core'
+import { computed, onMounted, ref, useAttrs, useId, useTemplateRef, watch } from 'vue'
+import { installEditableFocus, resizeTextarea } from '@southneuhof/loom-m3-core'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 defineOptions({ inheritAttrs: false })
@@ -38,6 +38,7 @@ const uid = useId()
 const inputId = computed(() => props.id ?? `textarea-${uid}`)
 const supportingId = `textarea-${uid}-supporting`
 const focused = ref(false)
+onMounted(() => installEditableFocus(document))
 const field = computed(() => resolveFieldState({
   supportingText: props.supportingText,
   errorText: props.errorText,

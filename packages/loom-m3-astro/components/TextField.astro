@@ -73,7 +73,9 @@ const { supporting, ariaInvalid: invalid, invalid: fieldInvalid, describedBy, fl
 </Wrapper>
 
 <script>
+  import { installEditableFocus } from '@southneuhof/loom-m3-core'
   import { defineTextFieldCounter } from '@southneuhof/loom-m3-web/text-field-counter'
 
+  installEditableFocus(document)
   defineTextFieldCounter()
 </script>

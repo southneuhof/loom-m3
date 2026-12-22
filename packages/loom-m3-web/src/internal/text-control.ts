@@ -1,3 +1,4 @@
+import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import { boolAttr, dispatch, LoomElement, nextId, reflectBool, reflectStr, setAttributes, strAttr } from './dom.js'
 
 export abstract class LoomTextControl<T extends HTMLInputElement | HTMLTextAreaElement> extends LoomElement {
@@ -33,6 +34,7 @@ export abstract class LoomTextControl<T extends HTMLInputElement | HTMLTextAreaE
   protected get inputPlaceholder() { return this.placeholder }
 
   protected override sync(signal: AbortSignal) {
+    installEditableFocus(this.ownerDocument)
     this.#generatedId ??= nextId(this.localName)
     setAttributes(this.input, {
       id: this.inputId || this.#generatedId,

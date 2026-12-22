@@ -14,11 +14,12 @@ export interface TimePickerProps {
 
 <script setup lang="ts">
 import { timePickerMode } from '@southneuhof/loom-m3-core/icons'
+import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import {
   displayHour, formatTime, formatTimePickerEntry, padTimePart, parseTime, readTimePickerEntry, resolveHourCycle, resolveTimeLocale, storedHour,
   timeDigitNormalizer, timeNumberFormat, timePartLimits, timePeriodLabels, type ClockTime, type TimePart,
 } from '@southneuhof/loom-m3-core/time-picker'
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { Button as SdkButton } from '@ui-sdk/vue/button'
 import { IconButton } from '../icon-button'
@@ -127,6 +128,7 @@ const modeToggleLabel = computed(() => mode.value !== 'input' ? 'Switch to keybo
 const toggleAttrs = computed(() => ({ 'aria-label': modeToggleLabel.value }))
 
 useRipple()
+onMounted(() => installEditableFocus(document))
 </script>
 
 <template>

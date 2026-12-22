@@ -12,6 +12,14 @@ const attribute = (locator, name, value) =>
 const output = (page, key, text) =>
   page.locator(`output[data-value="${key}"]`).getByText(text, { exact: true }).waitFor()
 
+const inwardFocusRing = async locator => {
+  const ring = await locator.evaluate(element => {
+    const style = getComputedStyle(element)
+    return [style.outlineStyle, style.outlineWidth, style.outlineOffset]
+  })
+  assert.deepEqual(ring, ['solid', '3px', '-3px'])
+}
+
 async function dismiss(page, surface, trigger) {
   await page.keyboard.press('Escape')
   await hidden(surface)
@@ -102,8 +110,10 @@ export const behaviors = [
     await trigger.press('ArrowDown')
     await menu.waitFor()
     await focused(alpha)
+    await inwardFocusRing(alpha)
     await page.keyboard.press('ArrowDown')
     await focused(beta)
+    await inwardFocusRing(beta)
     await page.keyboard.press('Enter')
     await output(page, 'menu', 'Beta')
     await hidden(menu)
@@ -116,6 +126,7 @@ export const behaviors = [
     const list = page.getByRole('listbox')
     await activate(trigger, list)
     await page.keyboard.press('ArrowDown')
+    await inwardFocusRing(list.getByRole('option', { name: 'Beta' }))
     await page.keyboard.press('Enter')
     await output(page, 'select', 'beta')
     await hidden(list)
@@ -153,6 +164,7 @@ export const behaviors = [
     await alphaPanel.waitFor()
     await alpha.press('ArrowRight')
     await focused(beta)
+    await inwardFocusRing(beta)
     await attribute(beta, 'aria-selected', 'true')
     await betaPanel.waitFor()
     await hidden(alphaPanel)

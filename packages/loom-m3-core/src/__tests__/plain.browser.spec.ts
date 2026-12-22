@@ -1,7 +1,7 @@
 import { commands, page, userEvent } from 'vitest/browser'
 import { afterEach, expect, it } from 'vitest'
 
-import { installRipple, syncTriggerWidth } from '../index'
+import { installEditableFocus, installRipple, syncTriggerWidth } from '../index'
 import base from '@southneuhof/loom-m3-core/styles/base.css?inline'
 import containment from '@southneuhof/loom-m3-core/styles/components/containment.css?inline'
 import menus from '@southneuhof/loom-m3-core/styles/components/menus.css?inline'
@@ -394,6 +394,113 @@ it('keeps an empty outlined field legend hidden on focus and with a value', asyn
   expectClosedNotch()
 })
 
+it('distinguishes pointer text entry from keyboard focus and keeps the ring inside the field', async () => {
+  installEditableFocus(document)
+  mount(`
+    <button id="before">Before</button>
+    <div data-slot="text-field" style="width:220px">
+      <div id="editor-container" data-slot="text-field-container">
+        <label data-slot="text-field-label" for="editor">Name</label>
+        <div data-slot="text-field-content"><input id="editor" data-slot="text-field-input" placeholder=" "></div>
+      </div>
+      <div data-slot="text-field-supporting-row">
+        <span id="field-support" data-slot="text-field-supporting">A long helper line with a long-unbroken-description-that-wraps</span>
+        <span id="field-count" data-slot="text-field-counter">0/80</span>
+      </div>
+    </div>
+    <div id="search-root" data-slot="search-bar">
+      <div id="search-container" data-slot="search-bar-container">
+        <input id="search-input" aria-label="Search" data-slot="search-bar-input" type="search" value="Query">
+        <button id="search-clear" data-slot="search-bar-clear" aria-label="Clear search">Clear</button>
+      </div>
+    </div>
+    <div id="combo" data-slot="combobox-anchor" data-variant="outlined">
+      <fieldset data-slot="combobox-outline" aria-hidden="true"></fieldset>
+      <input id="combo-input" role="combobox" aria-label="Choose" aria-expanded="false" data-slot="combobox-input">
+    </div>
+  `)
+  const input = page.getByRole('textbox', { name: 'Name' })
+  await page.getByText('Name', { exact: true }).click()
+  await expect.element(input).toHaveFocus()
+  expect(element('editor').matches(':focus-visible')).toBe(true)
+  expect(element('editor').hasAttribute('data-m3-pointer-focused')).toBe(true)
+  expect(style('editor-container').outlineStyle).toBe('none')
+  await userEvent.keyboard('Atlas')
+  expect(style('editor-container').outlineStyle).toBe('none')
+
+  await page.getByRole('button', { name: 'Before' }).click()
+  await userEvent.tab()
+  await expect.element(input).toHaveFocus()
+  expect(element('editor').hasAttribute('data-m3-pointer-focused')).toBe(false)
+  expect(style('editor-container').outlineWidth).toBe('3px')
+  expect(style('editor-container').outlineOffset).toBe('-3px')
+
+  const field = element('editor-container').getBoundingClientRect()
+  const support = element('field-support').getBoundingClientRect()
+  const counter = element('field-count').getBoundingClientRect()
+  expect(support.top - field.bottom).toBe(2)
+  expect(support.left - field.left).toBe(16)
+  expect(field.right - counter.right).toBe(16)
+  expect(style('field-support').lineHeight).toBe('16px')
+  expect(style('field-count').lineHeight).toBe('16px')
+  expect(support.height).toBeGreaterThan(16)
+  expect(counter.left - support.right).toBeGreaterThanOrEqual(16)
+
+  await userEvent.tab()
+  expect(style('editor-container').outlineStyle).toBe('none')
+  expect(style('search-root').outlineStyle).toBe('none')
+  expect(style('search-container').outlineWidth).toBe('3px')
+  await userEvent.tab()
+  expect(style('search-container').outlineStyle).toBe('none')
+  expect(style('search-clear').outlineWidth).toBe('3px')
+  await userEvent.tab()
+  expect(style('combo').outlineWidth).toBe('3px')
+  element('combo-input').setAttribute('aria-expanded', 'true')
+  element('combo-input').setAttribute('aria-activedescendant', 'option')
+  expect(style('combo').outlineStyle).toBe('none')
+
+  await page.getByRole('button', { name: 'Before' }).click()
+  element('editor').focus()
+  expect(element('editor').hasAttribute('data-m3-pointer-focused')).toBe(false)
+  expect(style('editor-container').outlineWidth).toBe('3px')
+})
+
+it('focuses editable fields through passive chrome without intercepting their actions', async () => {
+  installEditableFocus(document)
+  mount(`
+    <div data-slot="text-field" style="width:280px">
+      <div id="field-surface" data-testid="field-surface" data-slot="text-field-container">
+        <label data-slot="text-field-label" for="field-editor">Name</label>
+        <span data-slot="text-field-leading" aria-hidden="true">Icon</span>
+        <div data-slot="text-field-content"><input id="field-editor" data-slot="text-field-input" placeholder=" "></div>
+        <span data-slot="text-field-trailing"><button id="field-action" type="button">Action</button></span>
+      </div>
+    </div>
+  `)
+  const input = page.getByRole('textbox', { name: 'Name' })
+  let actions = 0
+  let blurs = 0
+  element('field-action').addEventListener('click', () => { actions += 1 })
+  element('field-editor').addEventListener('blur', () => { blurs += 1 })
+
+  await page.getByTestId('field-surface').click({ position: { x: 6, y: 28 } })
+  await expect.element(input).toHaveFocus()
+  expect(style('field-surface').outlineStyle).toBe('none')
+  await page.getByTestId('field-surface').click({ position: { x: 6, y: 28 } })
+  await expect.element(input).toHaveFocus()
+  expect(blurs).toBe(0)
+
+  await page.getByRole('button', { name: 'Action' }).click()
+  await expect.element(page.getByRole('button', { name: 'Action' })).toHaveFocus()
+  expect(actions).toBe(1)
+  expect(blurs).toBe(1)
+  expect(style('field-surface').outlineStyle).toBe('none')
+
+  await page.getByText('Icon', { exact: true }).click()
+  await expect.element(input).toHaveFocus()
+  expect(style('field-surface').outlineStyle).toBe('none')
+})
+
 it('disables overlay motion and loading morphs when reduced motion is enabled', async () => {
   await commands.setReducedMotion(true)
 
@@ -696,4 +803,62 @@ it('shows the pressed color without growth when reduced motion is requested', as
   } finally {
     await commands.setReducedMotion(false)
   }
+})
+
+it('shows one appropriately placed keyboard focus ring while retaining selected picker styling', async () => {
+  mount(`
+    <button id="action" data-slot="button">Action</button>
+    <button id="toolbar-button" data-slot="toolbar-button">Toolbar</button>
+    <div data-slot="tabs-list"><button id="tab" data-slot="tabs-trigger">Tab</button></div>
+    <button id="list-item" data-slot="list-item">List item</button>
+    <div data-slot="menu-content" id="menu" data-modality="pointer">
+      <button id="menu-item" data-slot="menu-item">Menu item</button>
+      <div id="virtual-option" data-slot="select-item" role="option" data-highlighted>Option</div>
+    </div>
+    <button id="hour" data-slot="time-picker-hour" aria-pressed="true">10</button>
+    <button id="period" data-slot="time-picker-period" aria-pressed="true">PM</button>
+    <input id="numeric" data-slot="time-picker-hour-input" inputmode="numeric">
+  `)
+
+  const ring = (id: string, offset: string) => {
+    expect(document.activeElement).toBe(element(id))
+    expect(style(id).outlineStyle).toBe('solid')
+    expect(style(id).outlineWidth).toBe('3px')
+    expect(style(id).outlineOffset).toBe(offset)
+    expect(style(id).outlineColor).toBe('rgb(98, 91, 113)')
+  }
+
+  await userEvent.tab()
+  ring('action', '2px')
+  await userEvent.tab()
+  ring('toolbar-button', '2px')
+  await userEvent.tab()
+  ring('tab', '-3px')
+  await userEvent.tab()
+  ring('list-item', '-3px')
+  expect(style('virtual-option').outlineStyle).toBe('none')
+  await userEvent.tab()
+  ring('menu-item', '-3px')
+  await userEvent.tab()
+  ring('hour', '2px')
+  expect(style('hour').boxShadow).toContain('2px')
+  await userEvent.tab()
+  ring('period', '2px')
+  expect(style('period').boxShadow).toBe('none')
+  await userEvent.tab()
+  ring('numeric', '2px')
+  element('numeric').setAttribute('data-m3-pointer-focused', '')
+  expect(style('numeric').outlineStyle).toBe('none')
+
+  element('menu').setAttribute('data-modality', 'keyboard')
+  expect(style('virtual-option').outlineWidth).toBe('3px')
+  expect(style('virtual-option').outlineOffset).toBe('-3px')
+  expect(style('virtual-option').outlineStyle).toBe('solid')
+  element('menu').style.setProperty('--md-focus-ring-width', '4px')
+  element('menu').style.setProperty('--md-focus-ring-color', '#123456')
+  expect(style('virtual-option').outlineWidth).toBe('4px')
+  expect(style('virtual-option').outlineOffset).toBe('-4px')
+  expect(style('virtual-option').outlineColor).toBe('rgb(18, 52, 86)')
+  element('menu').setAttribute('data-modality', 'pointer')
+  expect(style('virtual-option').outlineStyle).toBe('none')
 })

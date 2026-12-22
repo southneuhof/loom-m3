@@ -288,7 +288,14 @@
       opacity: var(--m3-pressed-state-opacity, 0.10);
     }
 
-    &:where(:focus-visible)::before {
+    &:where(
+      :focus-visible,
+      :is(
+        [data-slot="menu-content"], [data-slot="menu-sub-content"],
+        [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
+        [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="split-button-menu"]
+      )[data-modality="keyboard"] [data-highlighted]:not([data-highlighted="false"])
+    )::before {
       opacity: 0.10;
     }
 
@@ -324,6 +331,17 @@
     border-end-start-radius: var(--m3-menu-item-end-radius, var(--md-sys-shape-corner-extra-small));
     border-end-end-radius: var(--m3-menu-item-end-radius, var(--md-sys-shape-corner-extra-small));
     outline: none;
+    &:where(
+      :focus-visible,
+      :is(
+        [data-slot="menu-content"], [data-slot="menu-sub-content"],
+        [data-slot="context-menu-content"], [data-slot="context-menu-sub-content"],
+        [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="split-button-menu"]
+      )[data-modality="keyboard"] [data-highlighted]:not([data-highlighted="false"])
+    ):not(:where(:disabled, [data-disabled]:not([data-disabled="false"]), [aria-disabled="true"])) {
+      outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+      outline-offset: calc(-1 * var(--md-focus-ring-width, 3px));
+    }
     cursor: pointer;
     text-align: start;
     user-select: none;

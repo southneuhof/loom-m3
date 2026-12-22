@@ -55,8 +55,8 @@
     }
 
     &:where(:focus-visible) {
-      outline: 3px solid var(--md-sys-color-secondary);
-      outline-offset: 2px;
+      outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+      outline-offset: var(--md-focus-ring-outward-offset, 2px);
     }
   }
 
@@ -92,8 +92,8 @@
     :is([data-slot="switch"], [data-slot="slider-thumb"]):focus-visible,
     [data-slot="slider-thumb"]:has(:focus-visible)
   ) {
-    outline: 3px solid var(--md-sys-color-secondary);
-    outline-offset: 2px;
+    outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+    outline-offset: var(--md-focus-ring-outward-offset, 2px);
   }
 
   :where([data-slot="checkbox-field"], [data-slot="radio-group-field"], [data-slot="switch-field"]) {

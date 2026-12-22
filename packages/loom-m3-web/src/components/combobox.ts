@@ -1,6 +1,7 @@
 import '@ui-sdk/web/combobox'
 import { SELECT_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
+import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import { check, chevronDown, close } from '@southneuhof/loom-m3-core/icons'
 import { LoomChoiceItem, LoomChoiceRoot } from '../internal/choice.js'
 import { bindComboboxBehavior } from '../internal/combobox-behavior.js'
@@ -131,6 +132,7 @@ export class LoomComboboxInputElement extends LoomSdkPart<'ui-combobox-input'> {
   }
 
   protected override configure() {
+    installEditableFocus(this.ownerDocument)
     setAttributes(this.#input, { 'aria-label': this.ariaLabel, placeholder: this.placeholder })
     this.sdk.toggleAttribute('disabled', this.disabled)
     this.#input.disabled = this.disabled || (this.closest('ui-combobox')?.disabled ?? false)

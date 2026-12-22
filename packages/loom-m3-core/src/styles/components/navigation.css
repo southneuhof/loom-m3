@@ -49,8 +49,8 @@
     }
 
     &:where(:focus-visible) {
-      outline: 3px solid var(--md-sys-color-secondary);
-      outline-offset: 2px;
+      outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+      outline-offset: calc(-1 * var(--md-focus-ring-width, 3px));
     }
   }
 
@@ -101,8 +101,8 @@
   }
 
   :where(:is(:is([data-slot="tabs-content"], [data-slot="tabs-panel"]), [data-slot="navigation-rail-item"], [data-slot="navigation-bar-item"]):focus-visible) {
-    outline: 3px solid var(--md-sys-color-secondary);
-    outline-offset: 2px;
+    outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+    outline-offset: var(--md-focus-ring-outward-offset, 2px);
   }
 
   :where([data-slot="tabs-list"]) {
@@ -119,10 +119,6 @@
     overscroll-behavior-inline: contain;
     padding-inline: 8px;
     scroll-padding-inline: 8px;
-  }
-
-  :where([data-slot="tabs-list"][data-scrollable] :is([data-slot="tabs-trigger"], [data-slot="tabs-tab"]):focus-visible) {
-    outline-offset: -3px;
   }
 
   :where(

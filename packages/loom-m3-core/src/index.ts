@@ -8,6 +8,7 @@ export { circularProgress, circularWave, progress, progressMax, progressValue } 
 export { resolveSliderGeometry, sliderThumbLabel } from './math/slider.js'
 export { bindCircularProgress } from './dom/circular-progress.js'
 export { installRipple, rippleHosts } from './dom/ripple.js'
+export { installEditableFocus } from './dom/editable-focus.js'
 export { bindAppBarScroll } from './dom/app-bar.js'
 export { bindCarouselNavigation } from './dom/carousel.js'
 export { resizeTextarea } from './dom/textarea.js'

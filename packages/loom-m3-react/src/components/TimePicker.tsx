@@ -9,6 +9,7 @@ import {
 import { Button } from '@ui-sdk/react/button'
 import type { HTMLAttributes } from '../lib/attributes'
 import { useRipple } from '../lib/useRipple'
+import { useEditableFocus } from '../lib/useEditableFocus'
 import { useValue } from '../lib/useValue'
 import { IconButton } from './IconButton'
 import { TimePickerDial } from './_internal/TimePickerDial'
@@ -59,6 +60,7 @@ export function TimePicker({
   const pm = mode === 'input' ? entry.pm : time.hour >= 12
   const number = timeNumberFormat(locale)
   useRipple()
+  useEditableFocus()
 
   useLayoutEffect(() => {
     const before = previous.current

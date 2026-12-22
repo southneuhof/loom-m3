@@ -12,8 +12,9 @@ export interface SearchBarProps {
 
 <script setup lang="ts">
 import { clearSearchInput } from '@southneuhof/loom-m3-core/dom/search-bar'
+import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import { close, search } from '@southneuhof/loom-m3-core/icons'
-import { useAttrs, useTemplateRef } from 'vue'
+import { onMounted, useAttrs, useTemplateRef } from 'vue'
 import { useRipple } from '../../lib/useRipple'
 
 defineOptions({ inheritAttrs: false })
@@ -50,6 +51,7 @@ function clear() {
 }
 
 useRipple()
+onMounted(() => installEditableFocus(document))
 </script>
 
 <template>

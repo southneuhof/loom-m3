@@ -61,9 +61,13 @@
     }
 
     &:where(:focus-visible) {
-      outline: 3px solid var(--md-sys-color-secondary);
-      outline-offset: 2px;
+      outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+      outline-offset: var(--md-focus-ring-outward-offset, 2px);
     }
+  }
+
+  :where([data-slot="list-item"]:is(button, a[href], [data-interactive]:not([data-interactive="false"])):focus-visible) {
+    outline-offset: calc(-1 * var(--md-focus-ring-width, 3px));
   }
 
   :where(:is([data-m3-action="dialog-close"], [data-slot="dialog-close"]:not([data-m3-action])), :is([data-m3-action="sheet-close"], [data-slot="sheet-close"]:not([data-m3-action]))) {
@@ -102,8 +106,8 @@
     }
 
     &:where(:focus-visible) {
-      outline: 3px solid var(--md-sys-color-secondary);
-      outline-offset: 2px;
+      outline: var(--md-focus-ring-width, 3px) solid var(--md-focus-ring-color, var(--md-sys-color-secondary));
+      outline-offset: var(--md-focus-ring-outward-offset, 2px);
     }
   }
 
@@ -702,7 +706,7 @@
     transition: border-radius var(--m3-accordion-spatial);
 
     &:where(:focus-visible) {
-      outline-offset: -3px;
+      outline-offset: calc(-1 * var(--md-focus-ring-width, 3px));
     }
   }
 

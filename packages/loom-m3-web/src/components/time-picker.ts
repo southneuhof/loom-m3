@@ -3,6 +3,7 @@ import { timePickerMode } from '@southneuhof/loom-m3-core/icons'
 import { inferTimeStep, timeParts } from '@southneuhof/loom-m3-core/time-picker'
 import type { HourCycle } from '@southneuhof/loom-m3-core/time-picker'
 import type { Orientation, TimePickerMode } from '@southneuhof/loom-m3-core'
+import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import { boolAttr, defineElement, dispatch, ensureRipple, enumAttr, LoomElement, nextId, reflectBool, reflectStr, setAttributes, slotPart, strAttr } from '../internal/dom.js'
 import type { Slots } from '../internal/dom.js'
 import { rootSlots, sdkPart } from '../internal/sdk-part.js'
@@ -74,6 +75,7 @@ export class LoomTimePickerElement extends LoomTimeControl implements TimePicker
   reset() { this.#reset?.() }
 
   protected setup(slots: Slots) {
+    installEditableFocus(this.ownerDocument)
     const nativeField = this.querySelector<HTMLInputElement>('[data-time-native] input')
     if (nativeField && this.querySelector('[data-time-enhanced]')) {
       this.field = nativeField

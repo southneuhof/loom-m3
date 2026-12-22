@@ -13,3 +13,9 @@ const { value, modelValue = value, ariaLabel, 'aria-label': ariaLabelAttribute =
 <ui-combobox-input data-loom-combobox-part="">
   <input {...attributes} value={modelValue} autofocus={autoFocus} aria-label={ariaLabelAttribute} data-slot="combobox-input" />
 </ui-combobox-input>
+
+<script>
+  import { installEditableFocus } from '@southneuhof/loom-m3-core'
+
+  installEditableFocus(document)
+</script>

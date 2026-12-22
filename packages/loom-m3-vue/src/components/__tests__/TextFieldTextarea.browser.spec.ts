@@ -1,6 +1,6 @@
 import { Textarea, TextField } from '@southneuhof/loom-m3-vue'
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { h, ref } from 'vue'
 import { mount } from './mount'
 
@@ -103,13 +103,17 @@ it('floats an invalid label inside a filled field and announces the error messag
   await label.click()
   await expect.element(email).toHaveFocus()
   await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
-  await expect.element(container).toHaveStyle({ outlineWidth: '3px' })
+  expect(getComputedStyle(container.element()).outlineStyle).toBe('none')
   await expect.element(field.locator('[data-slot="text-field-indicator"]')).not.toBeInTheDocument()
 
   await email.fill('team@example.test')
   await page.getByRole('button', { name: 'Outside' }).click()
   await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
   expect(getComputedStyle(container.element()).outlineStyle).toBe('none')
+
+  await userEvent.tab({ shift: true })
+  await expect.element(email).toHaveFocus()
+  await expect.element(container).toHaveStyle({ outlineWidth: '3px', outlineOffset: '-3px' })
 })
 
 it('grows an auto-resizing textarea for multiline input and shrinks after clearing', async () => {

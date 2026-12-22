@@ -26,7 +26,8 @@ export interface TextFieldProps {
 
 <script setup lang="ts">
 import { formatFieldCounter, resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
-import { computed, ref, useAttrs, useId } from 'vue'
+import { installEditableFocus } from '@southneuhof/loom-m3-core'
+import { computed, onMounted, ref, useAttrs, useId } from 'vue'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 
 defineOptions({ inheritAttrs: false })
@@ -41,6 +42,7 @@ const uid = useId()
 const inputId = computed(() => props.id ?? `text-field-${uid}`)
 const supportingId = `text-field-${uid}-supporting`
 const focused = ref(false)
+onMounted(() => installEditableFocus(document))
 const field = computed(() => resolveFieldState({
   supportingText: props.supportingText,
   errorText: props.errorText,
