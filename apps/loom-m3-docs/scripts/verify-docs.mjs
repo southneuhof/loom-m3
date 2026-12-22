@@ -79,7 +79,7 @@ async function expectFramework(container, framework) {
 }
 
 async function expectSidebar(page, prefix) {
-  const links = sidebar(page).locator('a[data-framework-link^="/components/"]:not([data-framework-link="/components/"])')
+  const links = sidebar(page).locator(`a.docs-nav-link[href^="${prefix}/components/"]:not([href="${prefix}/components/"])`)
   const hrefs = await links.evaluateAll(elements => elements.map(link => link.getAttribute('href')).sort())
   assert.deepEqual(hrefs, families.map(name => `${prefix}/components/${name}/`).sort())
 }
@@ -154,7 +154,7 @@ async function expectButton(page, framework) {
     await expect(example(page).locator('button[data-slot="button"]').first()).toBeVisible()
     await expect(table.getByRole('rowheader', { name: 'toggle', exact: true })).toBeVisible()
     await expect(api).toContainText(/Slots.*leading.*trailing/)
-    await page.locator('#astro-code summary').click()
+    await page.locator('.docs-example-toggle[aria-controls="astro-code"]').click()
     const code = page.locator('#astro-code pre > code')
     await expect(code).toBeVisible()
     await expect(code).toContainText("import { Button } from '@southneuhof/loom-m3-astro'")
