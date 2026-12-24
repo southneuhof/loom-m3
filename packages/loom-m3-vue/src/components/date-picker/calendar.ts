@@ -1,9 +1,10 @@
-import type { ClassValue, DatePickerMode } from '@southneuhof/loom-m3-core'
+import type { ClassValue, DatePickerMode, FieldVariant } from '@southneuhof/loom-m3-core'
 
 export type { DatePickerMode, DatePickerRange, DatePickerValue, DateSelection } from '@southneuhof/loom-m3-core'
 
 export interface DatePickerOptions {
   mode?: DatePickerMode
+  variant?: FieldVariant
   label?: string
   placeholder?: string
   minValue?: string

@@ -37,7 +37,7 @@ export interface DatePickerControlProps extends Omit<DatePickerProps, 'modelValu
 }
 
 export function DatePickerControl({
-  modelValue, defaultValue = null, onValueChange, selection, mode = 'inline', label, placeholder, displayValue, minValue,
+  modelValue, defaultValue = null, onValueChange, selection, mode = 'inline', variant, label, placeholder, displayValue, minValue,
   maxValue, locale = 'en-US', disabled, error, supportingText, errorText, name, required, teleport = true, confirmDocked,
   calendarIcon, prevIcon, nextIcon, id, className, style, onBlur, onInvalid, 'aria-invalid': ariaInvalid,
   'aria-describedby': describedBy, ...props
@@ -183,7 +183,7 @@ export function DatePickerControl({
         <Popover open={open} onOpenChange={changeOpen}>
           <PopoverAnchor asChild>
             <div data-date-picker-anchor={supportingId}>
-              <TextField {...props} id={id} value={focused || dirty ? fieldText : displayValue ?? committed}
+              <TextField {...props} id={id} variant={variant} value={focused || dirty ? fieldText : displayValue ?? committed}
                 aria-label={props['aria-label'] ?? (label ? undefined : fieldLabel)} label={label} placeholder={hint}
                 disabled={disabled} required={required} error={field.invalid} supportingText={supportingText}
                 errorText={errorText || (fieldInvalid ? (date ? 'Enter a valid date.' : 'Enter a valid date range.') : undefined)}
@@ -245,9 +245,9 @@ export function DatePickerControl({
                 event.stopPropagation()
                 confirm()
               }}>
-                <TextField label={date ? 'Date' : 'Start date'} placeholder="YYYY-MM-DD" autoComplete="off"
+                <TextField variant={variant} label={date ? 'Date' : 'Start date'} placeholder="YYYY-MM-DD" autoComplete="off"
                   value={manualStart} onValueChange={setManualStart} error={Boolean(manualStart && !isISODate(manualStart))} />
-                {!date && selection !== 'week' && <TextField label="End date" placeholder="YYYY-MM-DD" autoComplete="off"
+                {!date && selection !== 'week' && <TextField variant={variant} label="End date" placeholder="YYYY-MM-DD" autoComplete="off"
                   value={manualEnd} onValueChange={setManualEnd} error={Boolean(manualStart && manualEnd && !manualValue)}
                   errorText={manualStart && manualEnd && !manualValue ? 'Enter a valid date range.' : undefined} />}
                 {date && isISODate(manualStart) && !manualValue && <p data-date-validation="" role="status">Choose a date within the allowed range.</p>}

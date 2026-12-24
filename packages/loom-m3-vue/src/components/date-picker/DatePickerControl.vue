@@ -246,6 +246,7 @@ useRipple()
               onClick: openFromField,
             }"
             :id="id"
+            :variant="variant"
             :model-value="fieldValue"
             :label="props.label"
             :placeholder="placeholder"
@@ -332,6 +333,7 @@ useRipple()
         <div v-if="keyboard" data-date-input-panel @keydown.enter.prevent.stop="confirm">
           <TextField
             v-model="manualStart"
+            :variant="variant"
             :label="isDate ? 'Date' : 'Start date'"
             placeholder="YYYY-MM-DD"
             autocomplete="off"
@@ -340,6 +342,7 @@ useRipple()
           <TextField
             v-if="!isDate && selection !== 'week'"
             v-model="manualEnd"
+            :variant="variant"
             label="End date"
             placeholder="YYYY-MM-DD"
             autocomplete="off"

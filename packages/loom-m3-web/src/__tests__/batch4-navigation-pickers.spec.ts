@@ -60,6 +60,16 @@ it('submits edited docked dates through the native field and retains the date wh
   expect(new FormData(element('form')).get('start')).toBe('2026-05-12')
 })
 
+it('forwards variant to the docked date picker text field', () => {
+  document.body.innerHTML = `<loom-date-picker mode="docked" variant="outlined" label="Start date"></loom-date-picker>`
+  const picker = element('loom-date-picker')
+  const entry = picker.querySelector<HTMLElement>('[data-date-entry]')
+  expect(entry?.getAttribute('variant')).toBe('outlined')
+  expect(picker.querySelector('[data-slot="text-field"]')?.getAttribute('data-variant')).toBe('outlined')
+  picker.setAttribute('variant', 'filled')
+  expect(picker.querySelector('[data-slot="text-field"]')?.getAttribute('data-variant')).toBe('filled')
+})
+
 it('keeps the Astro date field and updates its display in place', async () => {
   const template = document.createElement('template')
   template.innerHTML = `

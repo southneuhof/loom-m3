@@ -4,7 +4,7 @@ import '@ui-sdk/web/popover'
 import { availableDatePickerWeek, clampISODate, datePickerFieldDefaults, datePickerMonth, isISODate, requiresDatePickerConfirmation, todayISODate } from '@southneuhof/loom-m3-core/date-picker'
 import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
 import { calendar, close, edit } from '@southneuhof/loom-m3-core/icons'
-import type { DatePickerMode, DateRangeUnit, DateSelection } from '@southneuhof/loom-m3-core'
+import type { DatePickerMode, DateRangeUnit, DateSelection, FieldVariant } from '@southneuhof/loom-m3-core'
 import { boolAttr, createIcon, defineElement, dispatch, ensureRipple, enumAttr, LoomElement, nextId, reflectBool, reflectStr, setAttributes, slotPart, strAttr } from '../internal/dom.js'
 import type { Slots } from '../internal/dom.js'
 import { bindDatePicker } from '../internal/date-picker-binding.js'
@@ -14,10 +14,11 @@ import { rootSlots, sdkPart } from '../internal/sdk-part.js'
 import { defineTextField } from './text-field.js'
 
 const modes: readonly DatePickerMode[] = ['docked', 'inline', 'modal', 'modal-input']
+const fieldVariants: readonly FieldVariant[] = ['filled', 'outlined']
 
 abstract class LoomDateControl extends LoomElement {
   static override observedAttributes = [
-    'mode', 'label', 'placeholder', 'min-value', 'max-value', 'locale', 'disabled', 'error',
+    'mode', 'variant', 'label', 'placeholder', 'min-value', 'max-value', 'locale', 'disabled', 'error',
     'supporting-text', 'error-text', 'name', 'required', 'display-value', 'confirm-docked', 'aria-invalid', 'aria-describedby',
   ]
   protected abstract get selection(): DateSelection
@@ -31,6 +32,8 @@ abstract class LoomDateControl extends LoomElement {
 
   get mode() { return enumAttr(this, 'mode', modes, 'inline') }
   set mode(value: DatePickerMode) { reflectStr(this, 'mode', value) }
+  get variant() { return enumAttr(this, 'variant', fieldVariants, 'filled') }
+  set variant(value: FieldVariant) { reflectStr(this, 'variant', value) }
   get label() { return strAttr(this, 'label', datePickerFieldDefaults(this.selection).label) }
   set label(value: string) { reflectStr(this, 'label', value) }
   get placeholder() { return strAttr(this, 'placeholder', datePickerFieldDefaults(this.selection).placeholder) }
@@ -222,12 +225,12 @@ abstract class LoomDateControl extends LoomElement {
     }
     if (overlayTrigger) overlayTrigger.disabled = disabled
     if (entry) setAttributes(entry, {
-      label: this.label, placeholder: this.placeholder, disabled, error: state.invalid,
+      variant: this.variant, label: this.label, placeholder: this.placeholder, disabled, error: state.invalid,
       'aria-describedby': state.describedBy, 'aria-invalid': state.ariaInvalid,
     })
     if (required) entry?.querySelector('input')?.setAttribute('aria-required', 'true')
     else entry?.querySelector('input')?.removeAttribute('aria-required')
-    for (const [index, draft] of drafts.entries()) setAttributes(draft, { label: fieldLabel(index), disabled })
+    for (const [index, draft] of drafts.entries()) setAttributes(draft, { variant: this.variant, label: fieldLabel(index), disabled })
     const min = isISODate(minValue) ? minValue : undefined
     const max = isISODate(maxValue) ? maxValue : undefined
     setAttributes(calendarParts.calendar, { min, max, locale, disabled })

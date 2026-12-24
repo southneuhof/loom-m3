@@ -196,3 +196,20 @@ it('publishes a time dialog change only after confirmation', async () => {
   expect(cancel).toHaveBeenCalledOnce()
   expect(value.value).toBe('12:05:30')
 })
+
+it('forwards field variant to docked DatePicker and DateRangePicker text fields', async () => {
+  mount(() => h('div', [
+    h(DatePicker, { mode: 'docked', label: 'Default date' }),
+    h(DatePicker, { mode: 'docked', variant: 'outlined', label: 'Outlined date' }),
+    h(DateRangePicker, { mode: 'docked', variant: 'outlined', label: 'Outlined range' }),
+  ]))
+
+  const fields = [...document.querySelectorAll<HTMLElement>('[data-slot="text-field"]')]
+  expect(fields).toHaveLength(3)
+  expect(fields[0]?.dataset.variant).toBe('filled')
+  expect(fields[0]?.querySelector('[data-slot="text-field-outline"]')).toBeNull()
+  expect(fields[1]?.dataset.variant).toBe('outlined')
+  expect(fields[1]?.querySelector('[data-slot="text-field-outline"]')).not.toBeNull()
+  expect(fields[2]?.dataset.variant).toBe('outlined')
+  expect(fields[2]?.querySelector('[data-slot="text-field-outline"]')).not.toBeNull()
+})

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import type { DatePickerMode } from '@southneuhof/loom-m3-core'
+import type { DatePickerMode, FieldVariant } from '@southneuhof/loom-m3-core'
 import { DatePickerControl } from './_internal/DatePickerControl'
 import { type PolymorphicAttributes } from '../lib/attributes'
 export interface DatePickerProps extends Omit<PolymorphicAttributes<
@@ -8,6 +8,7 @@ export interface DatePickerProps extends Omit<PolymorphicAttributes<
   | 'defaultValue'
   | 'onValueChange'
   | 'mode'
+  | 'variant'
   | 'onInvalid'
   | 'label'
   | 'placeholder'
@@ -30,6 +31,7 @@ export interface DatePickerProps extends Omit<PolymorphicAttributes<
   defaultValue?: string
   onValueChange?: (value: string | null) => void
   mode?: DatePickerMode
+  variant?: FieldVariant
   label?: string
   placeholder?: string
   displayValue?: string

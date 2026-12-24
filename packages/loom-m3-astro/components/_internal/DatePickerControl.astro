@@ -22,7 +22,7 @@ interface Props extends Omit<ComponentProps<typeof DatePicker>, 'modelValue'> {
 }
 
 const {
-  modelValue, selection, mode = 'inline', label: labelProp, placeholder: placeholderProp,
+  modelValue, selection, mode = 'inline', variant, label: labelProp, placeholder: placeholderProp,
   displayValue, minValue, maxValue, locale = 'en-US', disabled, error, supportingText, errorText,
   name, required, id = `m3-date-${crypto.randomUUID()}`, confirmDocked, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid,
   ...attributes
@@ -49,7 +49,7 @@ const anchor = `m3-date-anchor-${crypto.randomUUID()}`
 const display = displayValue ?? dateFieldValue(modelValue)
 const draftValues = selection === 'week' ? values.slice(0, 1) : values
 ---
-<loom-date-picker {...attributes} data-slot="date-picker" data-mode={mode} data-selection={selection}
+<loom-date-picker {...attributes} variant={variant} data-slot="date-picker" data-mode={mode} data-selection={selection}
   data-placeholder={placeholder} data-display-value={displayValue} data-invalid={invalid ? '' : undefined} lang={locale}>
   {values.map((value, index) => {
     const inputId = `${id}-native-${index}`
@@ -64,7 +64,7 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
   <Overlay data-date-enhanced>
     {docked && (
       <div id={anchor} data-date-anchor>
-        <TextField {id} {label} {placeholder} value={display} {disabled} aria-required={required || undefined} error={invalid}
+        <TextField {id} {variant} {label} {placeholder} value={display} {disabled} aria-required={required || undefined} error={invalid}
           aria-describedby={description} autocomplete="off" data-date-entry>
           <ui-popover-trigger slot="trailing" {disabled}>
             <IconButton size="xs" {disabled} aria-label={triggerLabel} data-date-trigger>
@@ -112,7 +112,7 @@ const draftValues = selection === 'week' ? values.slice(0, 1) : values
       {modal && (
         <div data-date-input-panel hidden={!typed}>
           {draftValues.map((value, index) => (
-            <TextField label={range ? `${label} ${index ? 'end' : 'start'}` : label}
+            <TextField {variant} label={range ? `${label} ${index ? 'end' : 'start'}` : label}
               {value} placeholder="YYYY-MM-DD" {disabled} autocomplete="off" form="" data-date-draft />
           ))}
         </div>
