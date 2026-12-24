@@ -8,6 +8,7 @@ export interface SelectTriggerProps {
   supportingText?: string
   errorText?: string
   error?: boolean
+  floated?: boolean
   disabled?: boolean
   class?: ClassValue
 }
@@ -38,6 +39,7 @@ const field = computed(() => resolveFieldState({
   ariaDescribedBy: attrs['aria-describedby'],
   supportingId,
   placeholder: props.placeholder,
+  value: props.floated ? '1' : undefined,
 }))
 const trigger = inject(selectTriggerKey)
 
@@ -80,6 +82,6 @@ function setTrigger(instance: unknown) {
         </template>
       </SdkTrigger>
     </div>
-    <div v-if="field.supporting" :id="supportingId" data-slot="select-supporting">{{ field.supporting }}</div>
+    <div v-if="field.supporting" :id="supportingId" :role="errorText ? 'alert' : undefined" data-slot="select-supporting">{{ field.supporting }}</div>
   </div>
 </template>

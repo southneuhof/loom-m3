@@ -1,11 +1,11 @@
 import '@ui-sdk/web/combobox'
-import { SELECT_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
+import { resolveFieldState, SELECT_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
 import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import { check, chevronDown, close } from '@southneuhof/loom-m3-core/icons'
 import { LoomChoiceItem, LoomChoiceRoot } from '../internal/choice.js'
 import { bindComboboxBehavior } from '../internal/combobox-behavior.js'
-import { boolAttr, createIcon, defineElement, dispatch, ensureRipple, enumAttr, reflectBool, reflectStr, setAttributes, slotPart, strAttr } from '../internal/dom.js'
+import { boolAttr, createIcon, defineElement, dispatch, ensureRipple, enumAttr, nextId, reflectBool, reflectStr, setAttributes, slotPart, strAttr } from '../internal/dom.js'
 import type { Slots } from '../internal/dom.js'
 import { valueKey } from '../internal/keyed-value.js'
 import { LoomMenuSurface } from '../internal/menu-surface.js'
@@ -76,15 +76,26 @@ export class LoomComboboxElement extends LoomChoiceRoot<'ui-combobox', unknown> 
 }
 
 export class LoomComboboxAnchorElement extends LoomSdkPart<'div'> {
-  static override observedAttributes = ['variant', 'error', 'disabled']
+  static override observedAttributes = ['variant', 'label', 'supporting-text', 'error-text', 'error', 'floated', 'disabled']
   protected readonly tag = 'div'
   #outline!: HTMLElement
   #line!: HTMLElement
+  #label!: HTMLLabelElement
+  #support!: HTMLElement
+  #id = nextId('loom-combobox-anchor')
 
   get variant() { return enumAttr(this, 'variant', variants, 'outlined') }
   set variant(value: FieldVariant) { reflectStr(this, 'variant', value) }
+  get label() { return strAttr(this, 'label') }
+  set label(value: string | undefined) { reflectStr(this, 'label', value) }
+  get supportingText() { return strAttr(this, 'supporting-text') }
+  set supportingText(value: string | undefined) { reflectStr(this, 'supporting-text', value) }
+  get errorText() { return strAttr(this, 'error-text') }
+  set errorText(value: string | undefined) { reflectStr(this, 'error-text', value) }
   get error() { return boolAttr(this, 'error') }
   set error(value: boolean) { reflectBool(this, 'error', value) }
+  get floated() { return boolAttr(this, 'floated') }
+  set floated(value: boolean) { reflectBool(this, 'floated', value) }
   get disabled() { return boolAttr(this, 'disabled') }
   set disabled(value: boolean) { reflectBool(this, 'disabled', value) }
 
@@ -93,15 +104,38 @@ export class LoomComboboxAnchorElement extends LoomSdkPart<'div'> {
     const doc = this.ownerDocument
     this.#outline = slotPart(doc, 'fieldset', 'combobox-outline', [], { 'aria-hidden': true })
     this.#line = slotPart(doc, 'span', 'combobox-indicator', [], { 'aria-hidden': true })
+    this.#label = slotPart(doc, 'label', 'combobox-label-field', [], { id: `${this.#id}-label` })
+    this.#support = slotPart(doc, 'div', 'combobox-supporting', [], { id: `${this.#id}-supporting` })
+    this.dataset.slot = 'combobox-field'
     this.sdk.prepend(this.#outline)
   }
 
   protected override configure() {
+    const state = resolveFieldState({
+      supportingText: this.supportingText, errorText: this.errorText, error: this.error,
+      supportingId: this.#support.id, ariaInvalid: this.ariaInvalid, ariaDescribedBy: strAttr(this, 'aria-describedby'),
+      value: this.floated ? '1' : undefined,
+    })
+    this.dataset.variant = this.variant
+    this.toggleAttribute('data-invalid', state.invalid)
+    this.toggleAttribute('data-floated', state.floated)
+    this.toggleAttribute('data-disabled', this.disabled)
     this.sdk.dataset.variant = this.variant
-    this.sdk.toggleAttribute('data-invalid', this.error)
+    this.sdk.toggleAttribute('data-invalid', state.invalid)
+    this.sdk.toggleAttribute('data-floated', state.floated)
     this.sdk.toggleAttribute('data-disabled', this.disabled)
     const chrome = this.variant === 'filled' ? this.#line : this.#outline
-    if (!chrome.parentNode) this.sdk.firstChild?.replaceWith(chrome)
+    const oldChrome = this.sdk.querySelector('fieldset, [data-slot="combobox-indicator"]')
+    if (oldChrome && oldChrome !== chrome) oldChrome.replaceWith(chrome)
+    else if (!oldChrome) this.sdk.prepend(chrome)
+    if (this.label) {
+      this.#label.textContent = this.label
+      if (!this.#label.parentNode) chrome.after(this.#label)
+    } else this.#label.remove()
+    this.#support.textContent = state.supporting ?? ''
+    setAttributes(this.#support, { role: this.errorText ? 'alert' : undefined })
+    if (state.supporting && !this.#support.parentNode) this.append(this.#support)
+    if (!state.supporting) this.#support.remove()
   }
 }
 

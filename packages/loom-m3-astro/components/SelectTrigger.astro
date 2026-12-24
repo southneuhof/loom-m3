@@ -11,15 +11,16 @@ interface Props extends HTMLAttributes<'button'> {
   supportingText?: string
   errorText?: string
   error?: boolean
+  floated?: boolean
 }
 
 const {
-  variant = 'outlined', placeholder, supportingText, errorText, error,
+  variant = 'outlined', placeholder, supportingText, errorText, error, floated: floatedProp,
   'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...attributes
 } = Astro.props
 const supportingId = `${attributes.id ?? `m3-select-${crypto.randomUUID()}`}-supporting`
 const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldState({
-  error, errorText, supportingText, ariaInvalid, ariaDescribedBy, supportingId, placeholder,
+  error, errorText, supportingText, ariaInvalid, ariaDescribedBy, supportingId, placeholder, value: floatedProp ? '1' : undefined,
 })
 ---
 

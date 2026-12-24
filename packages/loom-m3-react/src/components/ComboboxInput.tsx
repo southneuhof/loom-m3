@@ -28,8 +28,11 @@ export function ComboboxInput({
     return () => setQuery?.(undefined)
   }, [setQuery, modelValue, onValueChange, displayValue])
 
+  const labelledBy = props['aria-labelledby'] ?? (ariaLabel || props['aria-label'] ? undefined : field?.labelId)
+  const describedBy = [...new Set([props['aria-describedby'], field?.describedBy].filter(Boolean).join(' ').split(/\s+/).filter(Boolean))].join(' ') || undefined
+
   return <Root {...props} ref={root?.setInput} disabled={inactive} className={cn(className)} data-slot="combobox-input"
-    aria-label={ariaLabel ?? props['aria-label']} aria-invalid={field?.invalid || props['aria-invalid']}
+    aria-label={ariaLabel ?? props['aria-label']} aria-labelledby={labelledBy} aria-describedby={describedBy} aria-invalid={field?.invalid || props['aria-invalid']}
     onFocus={event => {
       onFocus?.(event)
       if (!inactive && root?.openOnFocus && !event.defaultPrevented) root.openList(event.nativeEvent)

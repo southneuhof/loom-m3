@@ -6,6 +6,8 @@ export type ComboboxValue = string | number | bigint | Record<string, unknown> |
 export interface ComboboxField {
   invalid: boolean
   disabled: boolean
+  labelId?: string
+  describedBy?: string
 }
 
 export interface ComboboxContext {

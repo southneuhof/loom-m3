@@ -20,17 +20,27 @@ export interface ComboboxInputProps {
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { installEditableFocus } from '@southneuhof/loom-m3-core'
 import { ComboboxInput as SdkInput } from '@ui-sdk/vue/combobox'
-import { computed, inject, onMounted, onScopeDispose } from 'vue'
+import { computed, inject, onMounted, onScopeDispose, useAttrs } from 'vue'
 import { asHTMLElement } from '../../lib/floating'
 import Primitive from '../../lib/Primitive.vue'
 import { comboboxFieldKey, comboboxKey } from './context'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps<ComboboxInputProps>()
+const attrs = useAttrs()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const root = inject(comboboxKey)
 const field = inject(comboboxFieldKey)
 const disabled = computed(() => props.disabled || field?.value.disabled || root?.disabled())
+const labelledBy = computed(() => {
+  if (typeof attrs['aria-labelledby'] === 'string') return attrs['aria-labelledby']
+  if (props.ariaLabel || props['aria-label'] || attrs['aria-label']) return undefined
+  return field?.value.labelId
+})
+const describedBy = computed(() => {
+  const parts = [typeof attrs['aria-describedby'] === 'string' ? attrs['aria-describedby'] : undefined, field?.value.describedBy].filter(Boolean)
+  return parts.length ? [...new Set(parts.join(' ').split(/\s+/).filter(Boolean))].join(' ') : undefined
+})
 const query = {
   value: () => props.modelValue,
   update: (value: string) => emit('update:modelValue', value),
@@ -64,6 +74,8 @@ function onClick(event: MouseEvent) {
   <SdkInput
     v-bind="{ ...$attrs, ...(field?.invalid ? { 'aria-invalid': true } : {}) }"
     :aria-label="ariaLabel"
+    :aria-labelledby="labelledBy"
+    :aria-describedby="describedBy"
     :disabled="disabled || undefined"
     :class="cn(props.class)"
     @focus="onFocus"

@@ -193,3 +193,37 @@ it('keeps the multiple Combobox query on select and blur, then clears search wit
   await expect.element(input).toHaveFocus()
   expect(choices.value).toEqual(['ny', 'la'])
 })
+
+it('integrates floating label, supporting text, and error alert in ComboboxAnchor with Expressive corner radius', async () => {
+  const errorText = ref<string>()
+  const value = ref<string | null>(null)
+  mount(() => h('div', { style: { width: '320px' } }, [
+    h(Combobox<string | null>, {
+      modelValue: value.value,
+      'onUpdate:modelValue': next => { if (!Array.isArray(next)) value.value = next ?? null },
+    }, () => [
+      h(ComboboxAnchor, {
+        label: 'Category',
+        supportingText: 'Choose a category.',
+        errorText: errorText.value,
+        floated: Boolean(value.value),
+      }, () => [
+        h(ComboboxInput, { placeholder: 'Search categories' }),
+        h(ComboboxTrigger),
+      ]),
+      h(ComboboxContent, () => [
+        h(ComboboxItem, { value: 'ops' }, () => 'Operations'),
+      ]),
+    ]),
+  ]))
+
+  const input = page.getByRole('combobox', { name: 'Category' })
+  const outline = document.querySelector<HTMLElement>('[data-slot="combobox-outline"]')!
+  expect(getComputedStyle(outline).borderRadius).toBe('16px')
+  await expect.element(input).toHaveAccessibleDescription('Choose a category.')
+
+  errorText.value = 'Select a category.'
+  await expect.element(page.getByRole('alert')).toHaveTextContent('Select a category.')
+  await expect.element(input).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(input).toHaveAccessibleDescription('Select a category.')
+})

@@ -16,18 +16,19 @@ export interface SelectTriggerProps extends HTMLAttributes<'button', 'value' | '
   supportingText?: string
   errorText?: string
   error?: boolean
+  floated?: boolean
   trailingIcon?: ReactNode
 }
 
 export function SelectTrigger({
-  variant = 'outlined', label, placeholder, supportingText, errorText, error, trailingIcon, children,
+  variant = 'outlined', label, placeholder, supportingText, errorText, error, floated, trailingIcon, children,
   id, className, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...props
 }: SelectTriggerProps) {
   const uid = useId()
   const triggerId = id ?? uid
   const labelId = `select-${uid}-label`
   const supportingId = `select-${uid}-supporting`
-  const field = resolveFieldState({ supportingText, errorText, error, ariaInvalid, ariaDescribedBy, supportingId, placeholder })
+  const field = resolveFieldState({ supportingText, errorText, error, ariaInvalid, ariaDescribedBy, supportingId, placeholder, value: floated ? '1' : undefined })
   const setTrigger = useContext(SelectTriggerContext)?.setTrigger
 
   return (
@@ -49,7 +50,7 @@ export function SelectTrigger({
           </span>
         </Root>
       </div>
-      {field.supporting && <div id={supportingId} data-slot="select-supporting">{field.supporting}</div>}
+      {field.supporting && <div id={supportingId} role={errorText ? 'alert' : undefined} data-slot="select-supporting">{field.supporting}</div>}
     </div>
   )
 }

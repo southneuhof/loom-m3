@@ -19,12 +19,12 @@
 
   :where(
     [data-slot="text-field"], [data-slot="textarea"], [data-slot="select-field"],
-    [data-slot="combobox-anchor"], [data-slot="search-bar"]
+    [data-slot="combobox-field"], [data-slot="combobox-anchor"], [data-slot="search-bar"]
   ) {
     --m3-field-color: var(--md-sys-color-on-surface);
     --m3-field-label: var(--md-sys-color-on-surface-variant);
     --m3-field-support: var(--md-sys-color-on-surface-variant);
-    --m3-field-outline: var(--md-sys-color-outline);
+    --m3-field-outline: var(--md-sys-color-outline-variant);
     --m3-field-indicator: var(--md-sys-color-on-surface-variant);
     --m3-field-outline-width: 1px;
     --m3-field-indicator-scale: 1;
@@ -124,6 +124,23 @@
     &:where([data-slot="select-field"], [data-slot="select-trigger-container"]) {
       display: block;
       padding: 0;
+      border-radius: var(--md-sys-shape-corner-large);
+      --m3-field-floated-top: 8px;
+      --m3-field-floated-translate: none;
+    }
+
+    &:where([data-slot="combobox-anchor"]) {
+      border-radius: var(--md-sys-shape-corner-large);
+      --m3-field-floated-top: 8px;
+      --m3-field-floated-translate: none;
+    }
+
+    &:where(:has(> [data-slot="select-label-field"])) :where([data-slot="select-trigger"]) {
+      padding-top: 16px;
+    }
+
+    &:where(:has(> [data-slot="combobox-label-field"])) :where([data-slot="combobox-input"]) {
+      padding-top: 16px;
     }
 
     &:where(
@@ -177,11 +194,11 @@
     &:where(
       :focus-within, [data-focused]:not([data-focused="false"]),
       [data-floated]:not([data-floated="false"]), [data-filled]:not([data-filled="false"]),
-      :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="select-field"], [data-slot="search-bar"]):is(
+      :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="select-field"], [data-slot="combobox-field"], [data-slot="search-bar"]):is(
         [data-floated]:not([data-floated="false"]), [data-filled]:not([data-filled="false"])
       ) > *,
-      :is([data-slot="text-field"], [data-slot="textarea"]):is([data-invalid]:not([data-invalid="false"]), [aria-invalid="true"]),
-      :is([data-slot="text-field"], [data-slot="textarea"]):is([data-invalid]:not([data-invalid="false"]), [aria-invalid="true"]) > *,
+      :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="select-field"], [data-slot="combobox-field"]):is([data-invalid]:not([data-invalid="false"]), [aria-invalid="true"]),
+      :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="select-field"], [data-slot="combobox-field"]):is([data-invalid]:not([data-invalid="false"]), [aria-invalid="true"]) > *,
       :is([data-slot="text-field"], [data-slot="textarea"], [data-slot="text-field-container"], [data-slot="textarea-container"]):has(:is(input, textarea)[aria-invalid="true"]),
       :has(:is(input, textarea)[placeholder]:not(:placeholder-shown)),
       :has(:is(input, textarea, [data-slot="select-trigger"]):is([data-filled]:not([data-filled="false"]), [data-floated]:not([data-floated="false"]))),
@@ -478,7 +495,7 @@
     }
   }
 
-  :where([data-slot="text-field-outline"], [data-slot="textarea-outline"]) {
+  :where([data-slot="text-field-outline"], [data-slot="textarea-outline"], [data-slot="select-outline"], [data-slot="combobox-outline"]) {
     border-radius: var(--md-sys-shape-corner-large);
 
     & > :where(legend) {

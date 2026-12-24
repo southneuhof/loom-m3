@@ -22,7 +22,7 @@ export class LoomSelectElement extends LoomChoiceRoot<'ui-select', string | stri
 }
 
 export class LoomSelectTriggerElement extends LoomOverlayAction<'ui-select-trigger'> {
-  static override observedAttributes = [...LoomOverlayAction.observedAttributes, 'variant', 'label', 'placeholder', 'supporting-text', 'error-text', 'error', 'aria-invalid']
+  static override observedAttributes = [...LoomOverlayAction.observedAttributes, 'variant', 'label', 'placeholder', 'supporting-text', 'error-text', 'error', 'floated', 'aria-invalid']
   protected readonly tag = 'ui-select-trigger'
   #container!: HTMLElement
   #notch!: HTMLElement
@@ -45,6 +45,8 @@ export class LoomSelectTriggerElement extends LoomOverlayAction<'ui-select-trigg
   set errorText(value: string | undefined) { reflectStr(this, 'error-text', value) }
   get error() { return boolAttr(this, 'error') }
   set error(value: boolean) { reflectBool(this, 'error', value) }
+  get floated() { return boolAttr(this, 'floated') }
+  set floated(value: boolean) { reflectBool(this, 'floated', value) }
 
   protected override buttonContent(slots: Slots) {
     const doc = this.ownerDocument
@@ -93,7 +95,7 @@ export class LoomSelectTriggerElement extends LoomOverlayAction<'ui-select-trigg
     const field = resolveFieldState({
       supportingText: this.supportingText, errorText: this.errorText, error: this.error,
       supportingId: this.#support.id, ariaInvalid: this.ariaInvalid, ariaDescribedBy: strAttr(this, 'aria-describedby'),
-      placeholder: this.placeholder,
+      placeholder: this.placeholder, value: this.floated ? '1' : undefined,
     })
     this.toggleAttribute('data-invalid', field.invalid)
     this.toggleAttribute('data-floated', field.floated)
@@ -102,6 +104,7 @@ export class LoomSelectTriggerElement extends LoomOverlayAction<'ui-select-trigg
       'aria-describedby': field.describedBy, 'aria-invalid': field.ariaInvalid,
     })
     this.#support.textContent = field.supporting ?? ''
+    setAttributes(this.#support, { role: this.errorText ? 'alert' : undefined })
     if (field.supporting && !this.#support.parentNode) this.append(this.#support)
     if (!field.supporting) this.#support.remove()
   }

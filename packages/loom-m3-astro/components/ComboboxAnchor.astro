@@ -1,17 +1,36 @@
 ---
+import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
 import type { HTMLAttributes } from 'astro/types'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
 
 interface Props extends HTMLAttributes<'div'> {
   variant?: FieldVariant
+  label?: string
+  supportingText?: string
+  errorText?: string
   error?: boolean
+  floated?: boolean
   disabled?: boolean
 }
 
-const { variant = 'outlined', error, disabled, ...attributes } = Astro.props
+const {
+  variant = 'outlined', label, supportingText, errorText, error, floated, disabled,
+  'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy, ...attributes
+} = Astro.props
+const uid = attributes.id ?? `m3-combobox-${crypto.randomUUID()}`
+const supportingId = `${uid}-supporting`
+const field = resolveFieldState({
+  supportingText, errorText, error, ariaInvalid, ariaDescribedBy, supportingId, value: floated ? '1' : undefined,
+})
 ---
-<div {...attributes} data-slot="combobox-anchor" data-variant={variant} data-invalid={error ? '' : undefined} data-disabled={disabled ? '' : undefined}>
-  {variant === 'outlined' ? <fieldset data-slot="combobox-outline" aria-hidden="true"></fieldset> :
-    <span data-slot="combobox-indicator" aria-hidden="true"></span>}
-  <slot />
+<div data-slot="combobox-field" data-variant={variant} data-floated={field.floated ? '' : undefined}
+  data-invalid={field.invalid ? '' : undefined} data-disabled={disabled ? '' : undefined}>
+  <div {...attributes} data-slot="combobox-anchor" data-variant={variant} data-floated={field.floated ? '' : undefined}
+    data-invalid={field.invalid ? '' : undefined} data-disabled={disabled ? '' : undefined}>
+    {variant === 'outlined' ? <fieldset data-slot="combobox-outline" aria-hidden="true"></fieldset> :
+      <span data-slot="combobox-indicator" aria-hidden="true"></span>}
+    {label && <label id={`${uid}-label`} data-slot="combobox-label-field">{label}</label>}
+    <slot />
+  </div>
+  {field.supporting && <div id={supportingId} role={errorText ? 'alert' : undefined} data-slot="combobox-supporting">{field.supporting}</div>}
 </div>

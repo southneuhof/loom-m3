@@ -42,7 +42,7 @@ export const ComboboxContext = createContext<{
   openList: (event: Event) => void
   clearSearch: () => void
 } | null>(null)
-export const ComboboxField = createContext<{ invalid: boolean; disabled: boolean } | null>(null)
+export const ComboboxField = createContext<{ invalid: boolean; disabled: boolean; labelId?: string; describedBy?: string } | null>(null)
 
 export function Combobox({
   modelValue, defaultValue = null, open, defaultOpen = false, onOpenChange, onValueChange, children, query,
