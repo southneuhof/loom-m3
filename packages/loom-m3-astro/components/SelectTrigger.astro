@@ -1,6 +1,6 @@
 ---
 import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
-import { chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { arrowDropDown } from '@southneuhof/loom-m3-core/icons'
 import type { HTMLAttributes } from 'astro/types'
 import type { FieldVariant } from '@southneuhof/loom-m3-core/types'
 import SelectValue from './SelectValue.astro'
@@ -29,7 +29,7 @@ const { supporting, ariaInvalid: invalid, describedBy, floated } = resolveFieldS
     data-floated={floated ? '' : undefined}>
     <slot name="value"><SelectValue {placeholder} /></slot>
     <span data-slot="select-trigger-icon" aria-hidden="true">
-      <slot name="trailing"><svg {...chevronDown.svg} width="24" height="24"><path {...chevronDown.path} /></svg></slot>
+      <slot name="trailing"><svg {...arrowDropDown.svg} data-slot="select-chevron" width="24" height="24"><path {...arrowDropDown.path} /></svg></slot>
     </span>
   </button>
 </ui-select-trigger>

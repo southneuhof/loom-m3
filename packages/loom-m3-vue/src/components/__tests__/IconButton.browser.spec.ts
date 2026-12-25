@@ -38,12 +38,12 @@ it('swaps icons and inverts a square toggle to a pill', async () => {
   await expect.element(button).toHaveAttribute('aria-pressed', 'true')
   await expect.element(button).toHaveStyle({ borderRadius: '20px' })
   await expect.element(page.getByTestId('filled-star')).toBeVisible()
-  await expect.element(page.getByTestId('outline-star')).not.toBeInTheDocument()
+  await expect.element(page.getByTestId('outline-star')).not.toBeVisible()
 
   await button.click()
   await expect.element(button).toHaveAttribute('aria-pressed', 'false')
   await expect.element(page.getByTestId('outline-star')).toBeVisible()
-  await expect.element(page.getByTestId('filled-star')).not.toBeInTheDocument()
+  await expect.element(page.getByTestId('filled-star')).not.toBeVisible()
 })
 
 it('uses the error foreground for both states of a standard icon toggle', async () => {

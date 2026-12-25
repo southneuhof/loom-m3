@@ -2,7 +2,7 @@ import '@ui-sdk/web/combobox'
 import { resolveFieldState, SELECT_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
 import { installEditableFocus } from '@southneuhof/loom-m3-core'
-import { check, chevronDown, close } from '@southneuhof/loom-m3-core/icons'
+import { check, arrowDropDown, close } from '@southneuhof/loom-m3-core/icons'
 import { LoomChoiceItem, LoomChoiceRoot } from '../internal/choice.js'
 import { bindComboboxBehavior } from '../internal/combobox-behavior.js'
 import { boolAttr, createIcon, defineElement, dispatch, ensureRipple, enumAttr, nextId, reflectBool, reflectStr, setAttributes, slotPart, strAttr } from '../internal/dom.js'
@@ -195,7 +195,7 @@ export class LoomComboboxTriggerElement extends LoomOverlayAction<'ui-combobox-t
   protected override buttonContent(slots: Slots) {
     const doc = this.ownerDocument
     return [slotPart(doc, 'span', 'combobox-trigger-icon', slots.default.some(node => node instanceof Element || node.textContent?.trim())
-      ? slots.default : [createIcon(chevronDown, { 'data-slot': 'combobox-chevron', width: 24, height: 24 }, doc)],
+      ? slots.default : [createIcon(arrowDropDown, { 'data-slot': 'combobox-chevron', width: 24, height: 24 }, doc)],
     { 'aria-hidden': true })]
   }
 
@@ -257,9 +257,9 @@ export class LoomComboboxItemElement extends LoomChoiceItem<'ui-combobox-item'> 
   protected override render(slots: Slots) {
     const doc = this.ownerDocument
     this.sdk.append(
-      slotPart(doc, 'span', 'combobox-item-text', slots.default),
       sdkPart(doc, 'ui-combobox-item-indicator', 'combobox-item-indicator',
         slots.named.get('indicator') ?? [createIcon(check, { 'data-slot': 'combobox-item-check', width: 20, height: 20 }, doc)]),
+      slotPart(doc, 'span', 'combobox-item-text', slots.default),
     )
     ensureRipple(doc)
   }

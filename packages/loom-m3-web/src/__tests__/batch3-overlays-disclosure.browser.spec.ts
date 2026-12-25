@@ -257,7 +257,16 @@ it('updates a select field and its form value and renders both field variants', 
   field.label = 'City'
   expect(notch()?.textContent).toBe('City')
   field.variant = 'filled'
-  expect(document.querySelector('[data-slot="select-indicator"]')?.getBoundingClientRect().width).toBeGreaterThan(0)
+  const container = field.querySelector('[data-slot="select-trigger-container"]')
+  if (!container) throw new Error('Expected a Select trigger container')
+  expect(getComputedStyle(container)).toMatchObject({ borderRadius: '16px', backgroundColor: 'rgb(243, 237, 247)' })
+  expect(field.querySelector('[data-slot="select-indicator"]')?.getBoundingClientRect().width).toBe(0)
+  expect(field.querySelector('[data-slot="select-chevron"] path')?.getAttribute('d')).toBe('M480-360 280-560h400L480-360Z')
+  await page.getByRole('combobox', { name: 'City' }).click()
+  const selected = page.getByRole('option', { name: 'Rome' })
+  const indicator = selected.locator('[data-slot="select-item-indicator"]')
+  await expect.element(indicator).toBeVisible()
+  expect(indicator.element().nextElementSibling?.getAttribute('data-slot')).toBe('select-item-text')
   expect(document.querySelector('[data-slot="select-outline"]')).toBeNull()
 })
 

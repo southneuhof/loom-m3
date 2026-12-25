@@ -1,6 +1,10 @@
 @layer ui-sdk, theme, base, components, utilities;
 
 @layer components {
+  :where([data-menu-shadow]:is([data-slot="popover-content"], [data-search-view-frame="docked"])) {
+    --m3-menu-shadow: var(--md-sys-elevation-level-2);
+  }
+
   :where([data-menu-shadow]) {
     z-index: 50;
     outline: none;
@@ -12,7 +16,7 @@
       inset: var(--m3-menu-reveal-inset, 0);
       z-index: -1;
       border-radius: inherit;
-      box-shadow: var(--md-sys-elevation-level-2);
+      box-shadow: var(--m3-menu-shadow, var(--md-sys-elevation-level-3));
       pointer-events: none;
       content: '';
     }

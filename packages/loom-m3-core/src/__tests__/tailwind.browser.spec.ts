@@ -27,7 +27,7 @@ it('keeps component styles between Preflight and utilities when communication CS
     expect(buttonStyle.borderTopLeftRadius).toBe('20px')
     expect(getComputedStyle(outline).borderTop).toBe('1px solid rgb(121, 116, 126)')
     expect(menuStyle.minWidth).toBe('176px')
-    expect(menuStyle.padding).toBe('4px')
+    expect(menuStyle.padding).toBe('2px 4px')
 
     button.classList.add('bg-error', 'rounded-none')
     menu.classList.add('min-w-64', 'p-8')

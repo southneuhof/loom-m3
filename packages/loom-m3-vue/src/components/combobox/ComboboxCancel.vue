@@ -20,8 +20,8 @@ import { comboboxFieldKey, comboboxKey } from './context'
 import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<ComboboxCancelProps>()
-const field = inject(comboboxFieldKey)
-const root = inject(comboboxKey)
+const field = inject(comboboxFieldKey, undefined)
+const root = inject(comboboxKey, undefined)
 
 useRipple()
 </script>

@@ -24,7 +24,7 @@ defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<ComboboxAnchorProps>(), { variant: 'outlined' })
 const attrs = useAttrs()
-const root = inject(comboboxKey)
+const root = inject(comboboxKey, undefined)
 const uid = useId()
 const labelId = `combobox-${uid}-label`
 const supportingId = `combobox-${uid}-supporting`

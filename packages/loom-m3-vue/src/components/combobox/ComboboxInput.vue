@@ -29,8 +29,8 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps<ComboboxInputProps>()
 const attrs = useAttrs()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
-const root = inject(comboboxKey)
-const field = inject(comboboxFieldKey)
+const root = inject(comboboxKey, undefined)
+const field = inject(comboboxFieldKey, undefined)
 const disabled = computed(() => props.disabled || field?.value.disabled || root?.disabled())
 const labelledBy = computed(() => {
   if (typeof attrs['aria-labelledby'] === 'string') return attrs['aria-labelledby']

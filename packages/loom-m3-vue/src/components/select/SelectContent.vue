@@ -21,7 +21,7 @@ import { selectTriggerKey } from './context'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<SelectContentProps>(), { layout: 'standard', position: 'popper' })
-const trigger = inject(selectTriggerKey)
+const trigger = inject(selectTriggerKey, undefined)
 const setContent = useTriggerWidth(() => asHTMLElement(props.anchor) ?? trigger?.value ?? null)
 </script>
 

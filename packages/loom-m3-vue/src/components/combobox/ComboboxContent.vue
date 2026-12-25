@@ -20,7 +20,7 @@ import { comboboxKey } from './context'
 
 defineOptions({ inheritAttrs: false })
 const props = withDefaults(defineProps<ComboboxContentProps>(), { layout: 'standard' })
-const root = inject(comboboxKey)
+const root = inject(comboboxKey, undefined)
 const setContent = useTriggerWidth(() => asHTMLElement(props.anchor) ?? root?.anchor.value ?? root?.input.value ?? null)
 </script>
 

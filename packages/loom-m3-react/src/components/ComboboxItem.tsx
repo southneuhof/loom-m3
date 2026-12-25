@@ -23,10 +23,10 @@ export function ComboboxItem<T extends ComboboxValue>({
   useOptionSelection(ComboboxItems, value, event => onSelect?.(event))
   return <Root {...props} value={value} label={textValue} className={cn('m3-state-layer', className)} render={bindings => (
     <Primitive {...bindings} as={as} asChild={asChild} data-slot="combobox-item">
-      <ComboboxItemText data-slot="combobox-item-text">{children}</ComboboxItemText>
       <ComboboxItemIndicator>
         {indicator ?? <Icon icon={check} data-slot="combobox-item-check" glyphSlot="combobox-item-check-glyph" width="20" height="20" />}
       </ComboboxItemIndicator>
+      <ComboboxItemText data-slot="combobox-item-text">{children}</ComboboxItemText>
     </Primitive>
   )} />
 }

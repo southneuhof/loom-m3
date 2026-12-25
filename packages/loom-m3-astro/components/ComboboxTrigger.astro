@@ -1,5 +1,5 @@
 ---
-import { chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { arrowDropDown } from '@southneuhof/loom-m3-core/icons'
 import '@southneuhof/loom-m3-web/styles.css'
 import type { HTMLAttributes } from 'astro/types'
 
@@ -10,7 +10,7 @@ const { disabled, 'aria-label': ariaLabel = 'Show options', ...attributes } = As
 <ui-combobox-trigger data-loom-combobox-part="">
   <button {...attributes} type="button" data-slot="combobox-trigger" aria-label={ariaLabel} disabled={disabled}>
     <span data-slot="combobox-trigger-icon" aria-hidden="true">
-      <slot><svg {...chevronDown.svg} data-slot="combobox-chevron" width="24" height="24"><path {...chevronDown.path} /></svg></slot>
+      <slot><svg {...arrowDropDown.svg} data-slot="combobox-chevron" width="24" height="24"><path {...arrowDropDown.path} /></svg></slot>
     </span>
   </button>
 </ui-combobox-trigger>

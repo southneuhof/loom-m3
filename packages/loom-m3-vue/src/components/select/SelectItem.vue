@@ -32,7 +32,6 @@ useRipple()
   <SdkItem :value="value" :disabled="disabled" :label="textValue" :class="cn('m3-state-layer', props.class)" data-slot="select-item">
     <template #render="{ props: bindings }">
       <Primitive v-bind="bindings" :as="as ?? 'div'" :as-child="asChild" data-slot="select-item">
-        <SelectItemText data-slot="select-item-text"><slot /></SelectItemText>
         <SelectItemIndicator data-slot="select-item-indicator" aria-hidden="true">
           <slot name="indicator">
             <svg v-bind="check.svg" data-slot="select-item-check" width="20" height="20">
@@ -40,6 +39,7 @@ useRipple()
             </svg>
           </slot>
         </SelectItemIndicator>
+        <SelectItemText data-slot="select-item-text"><slot /></SelectItemText>
       </Primitive>
     </template>
   </SdkItem>

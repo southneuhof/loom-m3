@@ -34,7 +34,6 @@ useRipple()
   <SdkItem :value="value" :disabled="disabled" :label="textValue" :class="cn('m3-state-layer', props.class)" data-slot="combobox-item">
     <template #render="{ props: bindings }">
       <Primitive v-bind="bindings" :as="as ?? 'div'" :as-child="asChild" data-slot="combobox-item">
-        <ComboboxItemText data-slot="combobox-item-text"><slot /></ComboboxItemText>
         <ComboboxItemIndicator>
           <slot name="indicator">
             <svg v-bind="check.svg" data-slot="combobox-item-check" width="20" height="20">
@@ -42,6 +41,7 @@ useRipple()
             </svg>
           </slot>
         </ComboboxItemIndicator>
+        <ComboboxItemText data-slot="combobox-item-text"><slot /></ComboboxItemText>
       </Primitive>
     </template>
   </SdkItem>

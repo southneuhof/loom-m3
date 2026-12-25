@@ -1,7 +1,7 @@
 import { useContext, useId, type ReactNode } from 'react'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
 import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
-import { chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { arrowDropDown } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { SelectTrigger as Root } from '@ui-sdk/react/select'
 import { Icon } from '../lib/CloseIcon'
@@ -46,7 +46,7 @@ export function SelectTrigger({
           render={bindings => <button {...bindings} aria-invalid={field.ariaInvalid} />}>
           {children ?? <SelectValue placeholder={placeholder} />}
           <span data-slot="select-trigger-icon" aria-hidden="true">
-            {trailingIcon ?? <Icon icon={chevronDown} data-slot="select-chevron" glyphSlot="select-chevron-glyph" width="24" height="24" />}
+            {trailingIcon ?? <Icon icon={arrowDropDown} data-slot="select-chevron" glyphSlot="select-chevron-glyph" width="24" height="24" />}
           </span>
         </Root>
       </div>

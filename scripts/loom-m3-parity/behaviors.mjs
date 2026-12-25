@@ -62,6 +62,11 @@ export const behaviors = [
       const input = document.querySelector('[data-slot="text-field-input"]')
       return label.getBoundingClientRect().bottom <= input.getBoundingClientRect().top + 1
     })
+    assert.deepEqual(await label.evaluate(async element => {
+      await Promise.all(element.getAnimations().map(animation => animation.finished))
+      const style = getComputedStyle(element)
+      return [style.fontSize, style.lineHeight, style.fontWeight, style.letterSpacing]
+    }), ['11px', '16px', '500', '0.5px'])
     const container = await part(field, 'text-field-container').boundingBox()
     const floatedLabel = await label.boundingBox()
     assert.ok(floatedLabel.y > container.y)
@@ -132,6 +137,11 @@ export const behaviors = [
     await hidden(list)
     await focused(trigger)
     await activate(trigger, list)
+    const selected = list.getByRole('option', { name: 'Beta' })
+    const indicator = part(selected, 'select-item-indicator')
+    await indicator.waitFor()
+    assert.equal(await indicator.evaluate(element => element.nextElementSibling?.getAttribute('data-slot')), 'select-item-text')
+    await hidden(part(list.getByRole('option', { name: 'Alpha' }), 'select-item-indicator'))
     await dismiss(page, list, trigger)
   }],
   ['accordion', 'Accordion arrow keys, Home and End move focus and Enter toggles content', async page => {

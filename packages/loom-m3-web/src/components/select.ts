@@ -1,7 +1,7 @@
 import '@ui-sdk/web/select'
 import { resolveFieldState, SELECT_SIDE_OFFSET } from '@southneuhof/loom-m3-core/contracts'
 import type { FieldVariant } from '@southneuhof/loom-m3-core'
-import { check, chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { check, arrowDropDown } from '@southneuhof/loom-m3-core/icons'
 import { LoomChoiceItem, LoomChoiceRoot } from '../internal/choice.js'
 import { boolAttr, createIcon, defineElement, ensureRipple, enumAttr, nextId, reflectBool, reflectStr, setAttributes, slotPart, strAttr } from '../internal/dom.js'
 import type { Slots } from '../internal/dom.js'
@@ -53,7 +53,7 @@ export class LoomSelectTriggerElement extends LoomOverlayAction<'ui-select-trigg
     const nodes = slots.default.some(node => node instanceof Element || node.textContent?.trim())
       ? slots.default : [this.#value = sdkPart(doc, 'ui-select-value', 'select-value')]
     return [...nodes, slotPart(doc, 'span', 'select-trigger-icon',
-      slots.named.get('trailing-icon') ?? [createIcon(chevronDown, { 'data-slot': 'select-chevron', width: 24, height: 24 }, doc)],
+      slots.named.get('trailing-icon') ?? [createIcon(arrowDropDown, { 'data-slot': 'select-chevron', width: 24, height: 24 }, doc)],
       { 'aria-hidden': true })]
   }
 
@@ -148,9 +148,9 @@ export class LoomSelectItemElement extends LoomChoiceItem<'ui-select-item'> {
   protected override render(slots: Slots) {
     const doc = this.ownerDocument
     this.sdk.append(
-      sdkPart(doc, 'ui-select-item-text', 'select-item-text', slots.default),
       sdkPart(doc, 'ui-select-item-indicator', 'select-item-indicator',
         slots.named.get('indicator') ?? [createIcon(check, { 'data-slot': 'select-item-check', width: 20, height: 20 }, doc)]),
+      sdkPart(doc, 'ui-select-item-text', 'select-item-text', slots.default),
     )
     ensureRipple(doc)
   }

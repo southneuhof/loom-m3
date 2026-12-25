@@ -11,7 +11,7 @@ export interface ComboboxTriggerProps {
 </script>
 
 <script setup lang="ts">
-import { chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { arrowDropDown } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { ComboboxTrigger as SdkTrigger } from '@ui-sdk/vue/combobox'
 import { inject } from 'vue'
@@ -20,7 +20,7 @@ import { comboboxFieldKey } from './context'
 import { useRipple } from '../../lib/useRipple'
 
 const props = defineProps<ComboboxTriggerProps>()
-const field = inject(comboboxFieldKey)
+const field = inject(comboboxFieldKey, undefined)
 
 useRipple()
 </script>
@@ -37,8 +37,8 @@ useRipple()
         <slot>
           <span data-slot="combobox-trigger-icon" aria-hidden="true">
             <slot name="icon">
-              <svg v-bind="chevronDown.svg" data-slot="combobox-chevron" width="24" height="24">
-                <path v-bind="chevronDown.path" data-slot="combobox-chevron-glyph" />
+              <svg v-bind="arrowDropDown.svg" data-slot="combobox-chevron" width="24" height="24">
+                <path v-bind="arrowDropDown.path" data-slot="combobox-chevron-glyph" />
               </svg>
             </slot>
           </span>

@@ -20,6 +20,7 @@
     z-index: 50;
     outline: none;
     --m3-menu-bg: var(--md-sys-color-surface-container-low);
+    --m3-menu-shadow: var(--md-sys-elevation-level-3);
     --m3-menu-fg: var(--md-sys-color-on-surface);
     --m3-menu-muted: var(--md-sys-color-on-surface-variant);
     --m3-menu-separator: var(--md-sys-color-outline-variant);
@@ -44,7 +45,7 @@
     }
 
     &:where(:not([data-menu-shadow])) {
-      box-shadow: var(--md-sys-elevation-level-2);
+      box-shadow: var(--m3-menu-shadow, var(--md-sys-elevation-level-3));
     }
   }
 
@@ -85,7 +86,7 @@
     :where(&:not([data-menu-shadow]), & > [data-menu-reveal] > [data-menu-surface]) {
       min-width: 176px;
       max-width: 280px;
-      padding: 4px;
+      padding: 2px 4px;
     }
   }
 
@@ -121,13 +122,15 @@
 
   :where([data-match-width="exact"]) {
     :where(&:not([data-menu-shadow]), & > [data-menu-reveal] > [data-menu-surface]) {
-      width: var(--m3-trigger-width, auto);
+      width: var(--m3-trigger-width, var(--anchor-width, auto));
       min-width: 0;
       max-width: none;
     }
   }
 
   :where([data-slot="popover-content"]) {
+    --m3-menu-shadow: var(--md-sys-elevation-level-2);
+
     :where(&:not([data-menu-shadow]), & > [data-menu-reveal] > [data-menu-surface]) {
       padding: 16px;
     }
@@ -162,8 +165,8 @@
     [data-slot="split-button-menu"]
   )[data-surface^="grouped"]) {
     --m3-menu-group-bg: var(--m3-menu-bg);
-    --m3-menu-group-shadow: var(--md-sys-elevation-level-2);
-    --m3-menu-group-padding: 4px;
+    --m3-menu-group-shadow: var(--md-sys-elevation-level-3);
+    --m3-menu-group-padding: 2px 4px;
     --m3-menu-group-corner: var(--md-sys-shape-corner-small);
     --m3-menu-group-outside-corner: var(--md-sys-shape-corner-large);
     --m3-menu-viewport-padding: 10px;
@@ -351,10 +354,10 @@
       background-color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects),
       color var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
     font-family: var(--md-ref-typeface-plain);
-    font-size: 16px;
-    line-height: 24px;
-    letter-spacing: 0.5px;
-    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.1px;
+    font-weight: 500;
   }
 
   :where(:nth-child(1 of :is(

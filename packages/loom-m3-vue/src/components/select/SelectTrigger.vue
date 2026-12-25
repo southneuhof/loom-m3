@@ -16,7 +16,7 @@ export interface SelectTriggerProps {
 
 <script setup lang="ts">
 import { resolveFieldState } from '@southneuhof/loom-m3-core/contracts'
-import { chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { arrowDropDown } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { SelectTrigger as SdkTrigger } from '@ui-sdk/vue/select'
 import { computed, inject, useAttrs, useId } from 'vue'
@@ -41,7 +41,7 @@ const field = computed(() => resolveFieldState({
   placeholder: props.placeholder,
   value: props.floated ? '1' : undefined,
 }))
-const trigger = inject(selectTriggerKey)
+const trigger = inject(selectTriggerKey, undefined)
 
 function setTrigger(instance: unknown) {
   if (trigger) trigger.value = asHTMLElement(instance)
@@ -73,8 +73,8 @@ function setTrigger(instance: unknown) {
             <slot><SelectValue :placeholder="placeholder" /></slot>
             <span data-slot="select-trigger-icon" aria-hidden="true">
               <slot name="trailing-icon">
-                <svg v-bind="chevronDown.svg" data-slot="select-chevron" width="24" height="24">
-                  <path v-bind="chevronDown.path" data-slot="select-chevron-glyph" />
+                <svg v-bind="arrowDropDown.svg" data-slot="select-chevron" width="24" height="24">
+                  <path v-bind="arrowDropDown.path" data-slot="select-chevron-glyph" />
                 </svg>
               </slot>
             </span>

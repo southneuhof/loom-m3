@@ -20,10 +20,10 @@ export function SelectItem({ value, textValue, onSelect, as, asChild, className,
   useOptionSelection(SelectItems, value, event => onSelect?.(event))
   return <Root {...props} value={value} label={textValue} className={cn('m3-state-layer', className)} render={bindings => (
     <Primitive {...bindings} as={as} asChild={asChild} data-slot="select-item">
-      <SelectItemText data-slot="select-item-text">{children}</SelectItemText>
       <SelectItemIndicator data-slot="select-item-indicator" aria-hidden="true">
         {indicator ?? <Icon icon={check} data-slot="select-item-check" glyphSlot="select-item-check-glyph" width="20" height="20" />}
       </SelectItemIndicator>
+      <SelectItemText data-slot="select-item-text">{children}</SelectItemText>
     </Primitive>
   )} />
 }

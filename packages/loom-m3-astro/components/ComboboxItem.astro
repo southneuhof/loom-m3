@@ -12,10 +12,10 @@ interface Props extends HTMLAttributes<'div'> {
 const { textValue, ...attributes } = Astro.props
 ---
 <ui-combobox-item {...attributes} data-slot="combobox-item" label={textValue}>
-  <span data-slot="combobox-item-text"><slot /></span>
   <ComboboxItemIndicator>
     <slot name="indicator"><svg {...check.svg} data-slot="combobox-item-check" width="20" height="20" aria-hidden="true"><path {...check.path} /></svg></slot>
   </ComboboxItemIndicator>
+  <span data-slot="combobox-item-text"><slot /></span>
 </ui-combobox-item>
 
 <script>

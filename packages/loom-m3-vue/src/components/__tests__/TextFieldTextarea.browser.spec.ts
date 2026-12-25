@@ -36,7 +36,7 @@ it('floats an outlined label inside the container without crossing the leading i
 
   await label.click()
   await expect.element(input).toHaveFocus()
-  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
+  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '11px', lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' })
   await expect.element(outline).toHaveStyle({ borderTopWidth: '1px' })
   expect(left()).toBe(inputLeft)
   expect(label.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(input.element().getBoundingClientRect().top)
@@ -94,26 +94,29 @@ it('floats an invalid label inside a filled field and announces the error messag
   const container = field.locator('[data-slot="text-field-container"]')
   await expect.element(field).toHaveAttribute('data-variant', 'filled')
   await expect.element(container).toHaveStyle({ backgroundColor: 'rgb(249, 222, 220)', borderRadius: '16px' })
-  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
+  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '11px', lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' })
   await expect.element(email).toHaveAttribute('aria-invalid', 'true')
   await expect.element(email).toHaveAccessibleDescription('Enter a valid email address.')
   await expect.element(page.getByRole('alert')).toHaveTextContent('Enter a valid email address.')
+  await expect.element(field.locator('[data-slot="text-field-supporting-row"]')).toHaveStyle({
+    padding: '2px 16px 0px', fontSize: '11px', lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500',
+  })
   await expect.element(page.getByRole('textbox', { name: 'Account ID' })).toBeDisabled()
 
   await label.click()
   await expect.element(email).toHaveFocus()
-  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
+  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '11px', lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' })
   expect(getComputedStyle(container.element()).outlineStyle).toBe('none')
   await expect.element(field.locator('[data-slot="text-field-indicator"]')).not.toBeInTheDocument()
 
   await email.fill('team@example.test')
   await page.getByRole('button', { name: 'Outside' }).click()
-  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '12px' })
+  await expect.element(label).toHaveStyle({ top: '8px', fontSize: '11px', lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' })
   expect(getComputedStyle(container.element()).outlineStyle).toBe('none')
 
   await userEvent.tab({ shift: true })
   await expect.element(email).toHaveFocus()
-  await expect.element(container).toHaveStyle({ outlineWidth: '3px', outlineOffset: '-3px' })
+  await expect.element(container).toHaveStyle({ outlineWidth: '3px', outlineOffset: '-3px', outlineColor: 'rgb(103, 80, 164)' })
 })
 
 it('grows an auto-resizing textarea for multiline input and shrinks after clearing', async () => {

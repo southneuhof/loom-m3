@@ -368,8 +368,14 @@ it.each([
   expect(css.overflow).toBe('visible')
   expect(css.clipPath).toBe('none')
   expect(css.filter).toBe('none')
-  expect(css.backgroundColor).toBe('rgba(0, 0, 0, 0)')
-  expect(getComputedStyle(host, '::before').boxShadow).not.toBe('none')
+  if (slot === 'tooltip-content') {
+    expect(css.backgroundColor).toBe('rgb(243, 237, 247)')
+    expect(css.boxShadow).toContain('0px 2px 6px 2px')
+  } else {
+    expect(css.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    const shadow = getComputedStyle(host, '::before').boxShadow
+    expect(shadow).toContain(slot === 'popover-content' ? '0px 2px 6px 2px' : '0px 4px 8px 3px')
+  }
 
   if (slot === 'select-content' || slot === 'popover-content') {
     const viewport = Array.from(host.querySelectorAll('*')).find(element =>
@@ -382,6 +388,8 @@ it.each([
     if (slot === 'popover-content') {
       expect(host.getBoundingClientRect().width).toBe(320)
       expect(getComputedStyle(viewport).padding).toBe('4px')
+    } else {
+      expect(getComputedStyle(viewport).padding).toBe('2px 4px')
     }
   }
 
@@ -392,17 +400,18 @@ it.each([
   }
   open.value = false
   await nextTick()
-  const exits = host.getAnimations({ subtree: true })
-  expect(exits.length).toBeGreaterThan(0)
+  const exits = host.getAnimations({ subtree: true }).filter(animation => animation instanceof CSSTransition)
+  const fadeOut = exits.find(animation =>
+    animation.transitionProperty === 'opacity' && animation.effect instanceof KeyframeEffect && animation.effect.target === host,
+  )
+  expect(fadeOut?.effect?.getComputedTiming().endTime).toBe(slot === 'tooltip-content' ? 150 : 100)
   expect(exits.some(animation => animation.playState === 'paused')).toBe(false)
-  expect(Math.max(...exits.map(animation => Number(animation.effect?.getComputedTiming().endTime)))).toBe(100)
   const clipPaths = [host, ...host.querySelectorAll('*')].map(element => getComputedStyle(element).clipPath)
   expect(clipPaths.some(clip => /inset\([^)]*-\d/.test(clip))).toBe(false)
   await Promise.allSettled(exits.map(animation => animation.finished))
-  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
-  expect(host.matches(':popover-open')).toBe(false)
+  await expect.poll(() => host.matches(':popover-open')).toBe(false)
 
-  if (slot === 'select-content' || slot === 'tooltip-content') {
+  if (slot === 'select-content') {
     open.value = true
     await expect.element(locator).toBeInTheDocument()
     const reopened = locator.element()

@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react'
-import { chevronDown } from '@southneuhof/loom-m3-core/icons'
+import { arrowDropDown } from '@southneuhof/loom-m3-core/icons'
 import { cn } from '@southneuhof/loom-m3-core/tailwind'
 import { ComboboxTrigger as Root } from '@ui-sdk/react/combobox'
 import { Icon } from '../lib/CloseIcon'
@@ -17,7 +17,7 @@ export function ComboboxTrigger({ as = 'button', asChild, children, icon, classN
     data-slot="combobox-trigger" className={cn('m3-state-layer m3-focus-ring', className)} render={bindings => (
       <Primitive {...bindings} as={as} asChild={asChild}>
         {children ?? <span data-slot="combobox-trigger-icon" aria-hidden="true">
-          {icon ?? <Icon icon={chevronDown} data-slot="combobox-chevron" glyphSlot="combobox-chevron-glyph" width="24" height="24" />}
+          {icon ?? <Icon icon={arrowDropDown} data-slot="combobox-chevron" glyphSlot="combobox-chevron-glyph" width="24" height="24" />}
         </span>}
       </Primitive>
     )} />
